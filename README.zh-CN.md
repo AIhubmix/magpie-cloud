@@ -2,7 +2,7 @@
 
 云端 Coding Agent，就在你的电脑上。
 
-**[下载 AIHubMix Cloud](https://aihubmix.com/cloud?lang=zh-CN&utm_source=magpie&utm_medium=plugin&utm_content=readme_download#download)**，或[打开网页版](https://cloud.aihubmix.com/?utm_source=magpie&utm_medium=plugin&utm_content=readme_web)
+**[下载 AIHubMix Cloud](https://aihubmix.com/cloud?lang=zh-CN&utm_source=magpie&utm_medium=plugin&utm_content=readme_download#download)**，或[打开网页版](https://aihubmix.com/cloud?lang=zh-CN&utm_source=magpie&utm_medium=plugin&utm_content=readme_web)
 
 - **在电脑上开工**：直接用本机已有的代码和工具。
 - **离开时转到云主机**：合上电脑，任务接着跑。

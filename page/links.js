@@ -8,7 +8,8 @@ globalThis.CloudLinks = (lang) => {
   return {
     // The website's download section. To hand out an installer directly, change this line.
     download: `https://aihubmix.com/cloud?lang=${l}&${mark("page_download")}#download`,
-    web: `https://cloud.aihubmix.com/?${mark("page_web")}`,
+    // By way of the website: the web app itself has no analytics.
+    web: `https://aihubmix.com/cloud?lang=${l}&${mark("page_web")}`,
     plus: `https://aihubmix.com/cloud?lang=${l}&${mark("page_plus")}`,
     guide: `https://docs.aihubmix.com/${docs}/cloud/sessions/manage-sessions?${mark("page_guide")}#export-import`,
   }
