@@ -87,6 +87,19 @@ if (process.platform === "darwin") {
   assert.deepEqual(fs.readdirSync(os.tmpdir()).filter((f) => f.startsWith("aihubmix-magpie-")), [], "temporary files are gone")
 }
 
+{ // a feed that doesn't answer: the state comes without it, one request waits, and what it brings is there later
+  let asked = 0, arrive
+  const c = createClient({ platform: "win32", fetchImpl: () => { asked++; return new Promise((r) => { arrive = r }) } })
+  const from = Date.now()
+  assert.equal((await c.state()).latest, null)
+  assert.equal((await c.state()).latest, null)
+  assert.ok(Date.now() - from < 5000, "the page isn't kept waiting")
+  assert.equal(asked, 1)
+  arrive(new Response("version: 1.2.3\nfiles:\n  - url: App-x64.exe\n    sha512: aa==\n    size: 7\n"))
+  await new Promise((r) => setTimeout(r, 20))
+  assert.deepEqual((await c.state()).latest, { version: "1.2.3", size: 7 })
+}
+
 { // who may call the service
   let called = 0
   const c = { state: async () => ({ ok: 1 }), install: async () => { called++ }, cancel() {}, open: async () => {} }
