@@ -1,21 +1,20 @@
 // The page's words in the languages magpie's window has, and the numbers.
 // English stands in for any other language.
 globalThis.CloudText = (() => {
-  // Top-up packs, in US dollars, from docs.aihubmix.com/en/cloud/account/pricing-and-usage
-  // (2026-12-23): what is paid, and what it covers at the official API prices when
-  // all of it goes to Claude (1.00x) or to GPT in Codex (0.83x). A price change
-  // there is a change here, in README*.md and in package.json.
+  // Top-up packs, in US dollars: what is paid, and the usage it covers at the
+  // official API prices. Claude and GPT cost the same (1.00x, 2026-12-23). A price
+  // change is a change here and in README*.md.
   const PACKS = [
-    { pay: 5, claude: 50, codex: 60 },
-    { pay: 20, claude: 200, codex: 240 },
-    { pay: 50, claude: 525, codex: 632 },
-    { pay: 100, claude: 1100, codex: 1325 },
+    { pay: 5, get: 50 },
+    { pay: 20, get: 200 },
+    { pay: 50, get: 525 },
+    { pay: 100, get: 1100 },
   ]
 
   const T = {
     en: {
       title: "Built-in coding plan: Claude and GPT at 90% off",
-      sub: "$20 buys $200 of Claude at official API prices.",
+      sub: "$20 buys $200 of usage at official API prices.",
       install: "Install the app",
       open: "Open AIHubMix Cloud",
       checking: "Getting ready…",
@@ -44,7 +43,7 @@ globalThis.CloudText = (() => {
       },
       pack: "Top-up pack",
       pay: "You pay",
-      fine: "Usage at official API prices if all of it goes to one of them.",
+      fine: "Counted at official API prices. Claude and GPT cost the same.",
       note: "Packs need a Plus subscription, last 30 days, and are used in AIHubMix Cloud.",
       pricing: "Pricing",
       linkCopied: "Link copied. Paste it into your browser.",
@@ -52,7 +51,7 @@ globalThis.CloudText = (() => {
     },
     zh: {
       title: "内置 Coding Plan，1 折用 Claude 与 GPT",
-      sub: "$20 可用 $200 官方价的 Claude 额度",
+      sub: "$20 可用 $200 官方价额度",
       install: "安装客户端",
       open: "打开 AIHubMix Cloud",
       checking: "正在准备…",
@@ -81,7 +80,7 @@ globalThis.CloudText = (() => {
       },
       pack: "加油包",
       pay: "你付",
-      fine: "全部用于其中一个时，按官方 API 价格可用的金额。",
+      fine: "按官方 API 价格计算，Claude 与 GPT 同价。",
       note: "加油包需先开通 Plus，30 天内有效，在 AIHubMix Cloud 里使用。",
       pricing: "价格说明",
       linkCopied: "链接已复制，粘贴到浏览器打开。",
@@ -89,7 +88,7 @@ globalThis.CloudText = (() => {
     },
     "zh-TW": {
       title: "內建 Coding Plan，1 折用 Claude 與 GPT",
-      sub: "$20 可用 $200 官方價的 Claude 額度",
+      sub: "$20 可用 $200 官方價額度",
       install: "安裝應用程式",
       open: "開啟 AIHubMix Cloud",
       checking: "正在準備…",
@@ -118,7 +117,7 @@ globalThis.CloudText = (() => {
       },
       pack: "加油包",
       pay: "你付",
-      fine: "全部用於其中一個時，按官方 API 價格可用的金額。",
+      fine: "按官方 API 價格計算，Claude 與 GPT 同價。",
       note: "加油包需先開通 Plus，30 天內有效，在 AIHubMix Cloud 裡使用。",
       pricing: "價格說明",
       linkCopied: "連結已複製，貼到瀏覽器開啟。",
@@ -126,7 +125,7 @@ globalThis.CloudText = (() => {
     },
     ja: {
       title: "Coding Plan 内蔵。Claude と GPT を公式価格の 1 割で",
-      sub: "$20 で公式 API 価格 $200 分の Claude を使えます",
+      sub: "$20 で公式 API 価格 $200 分を使えます",
       install: "アプリをインストール",
       open: "AIHubMix Cloud を開く",
       checking: "準備しています…",
@@ -155,7 +154,7 @@ globalThis.CloudText = (() => {
       },
       pack: "追加パック",
       pay: "お支払い",
-      fine: "全額をどちらか一方に使った場合の、公式 API 価格での利用額です。",
+      fine: "公式 API 価格で計算した利用額です。Claude と GPT は同じ料金です。",
       note: "追加パックの購入には Plus が必要です。有効期間は 30 日、AIHubMix Cloud 内で使えます。",
       pricing: "料金について",
       linkCopied: "リンクをコピーしました。ブラウザに貼り付けて開いてください。",
@@ -163,7 +162,7 @@ globalThis.CloudText = (() => {
     },
     de: {
       title: "Integrierter Coding Plan: Claude und GPT 90 % günstiger",
-      sub: "Für 20 $ nutzt du Claude im Wert von 200 $ zum offiziellen API-Preis.",
+      sub: "Für 20 $ bekommst du Nutzung im Wert von 200 $ zum offiziellen API-Preis.",
       install: "App installieren",
       open: "AIHubMix Cloud öffnen",
       checking: "Wird vorbereitet…",
@@ -192,7 +191,7 @@ globalThis.CloudText = (() => {
       },
       pack: "Zusatzpaket",
       pay: "Du zahlst",
-      fine: "Nutzung zum offiziellen API-Preis, wenn alles in eines der beiden geht.",
+      fine: "Zum offiziellen API-Preis gerechnet. Claude und GPT kosten gleich viel.",
       note: "Zusatzpakete setzen ein Plus-Abo voraus, gelten 30 Tage und werden in AIHubMix Cloud genutzt.",
       pricing: "Preise",
       linkCopied: "Link kopiert. Füge ihn im Browser ein.",

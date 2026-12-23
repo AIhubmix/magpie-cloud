@@ -4,20 +4,20 @@ AIHubMix Cloud 是一个 coding 客户端，内置 Coding Plan：在同一个客
 
 ## 1 折用 Claude 与 GPT
 
-| 加油包 | Claude 系列可用 | GPT 系列可用 |
-| --- | --- | --- |
-| $5 | $50 | $60 |
-| **$20** | **$200** | **$240** |
-| $50 | $525 | $632 |
-| $100 | $1,100 | $1,325 |
+| 加油包 | Claude 与 GPT 可用额度 |
+| --- | --- |
+| $5 | $50 |
+| **$20** | **$200** |
+| $50 | $525 |
+| $100 | $1,100 |
 
-可用金额按官方 API 价格计算，是全部用于一个系列时的数。两个系列共用余额，可以混着用。
+Claude 与 GPT 同价，都是 1 折。可用额度按官方 API 价格计算，两个系列共用，可以混着用。
 
 ## Coding Plan 包含什么
 
 - **每月模型用量**：开通 Plus 就有 Claude、GPT、DeepSeek 等模型可用，用量到点自动恢复。
 - **加油包**：用量不够时随时加，自动接上，任务不中断。可以叠加，每份 30 天内有效。
-- **一台专属云电脑**：随 Plus 一起开通，不用另外买服务器。
+- **一台专属云电脑**：独立 IP，安全可靠，随 Plus 一起开通，不用另外买服务器。
 - **已有的订阅和 Key**：你自己的 Claude、ChatGPT 订阅和 API Key，也能加进客户端一起用。
 
 ## 客户端能做什么
@@ -30,9 +30,9 @@ AIHubMix Cloud 是一个 coding 客户端，内置 Coding Plan：在同一个客
 
 ## 云电脑有什么用
 
+- **独立 IP，安全可靠**：每个账号一台专属主机，独享固定出口 IP，不和别人共用，账号环境长期稳定。你自己的订阅在这台主机上登录授权，AIHubMix 不保存、不中转你的凭据。
 - **合上电脑也不停**：任务在云电脑上跑，关掉客户端、合上电脑，也会继续跑完。
 - **不占你的电脑**：独立的 Linux 环境，4 核 CPU、8 GB 内存，装依赖、跑测试都在云端完成。
-- **独立公网 IP**：开通时可以选出口地区。
 - **看得见，也能上手**：随时打开远程桌面看 Agent 在做什么，需要登录网站或输入验证码时，自己接手操作。
 - **手机上接着看**：出门在外也能查看进度、回复和批准。
 - **定时自动运行**：把重复的工作交给它，到点就跑。
@@ -66,18 +66,18 @@ macOS 需要 13 或更高版本。Windows 下载完会打开安装程序，按�
 
 A coding app with a coding plan built in. Use Claude Code and Codex in one place, with Claude and GPT models billed at 90% off, plus a cloud computer of your own.
 
-| Top-up pack | On Claude models | On GPT models |
-| --- | --- | --- |
-| $5 | $50 | $60 |
-| **$20** | **$200** | **$240** |
-| $50 | $525 | $632 |
-| $100 | $1,100 | $1,325 |
+| Top-up pack | Usage of Claude and GPT |
+| --- | --- |
+| $5 | $50 |
+| **$20** | **$200** |
+| $50 | $525 |
+| $100 | $1,100 |
 
-Usage at official API prices if the whole pack goes to one family. Both draw on the same balance.
+Claude and GPT cost the same: 90% off. Usage is counted at official API prices, and both draw on the same balance.
 
 - **Monthly usage**: Plus includes Claude, GPT, DeepSeek and other models, and usage resets on its own.
 - **Top-up packs** pick up when you need more, so tasks keep going. They need Plus, can be stacked, last 30 days, and are used in AIHubMix Cloud.
-- **A cloud computer** comes with Plus: a dedicated Linux machine with 4 vCPU, 8 GB of memory and its own public IP. Tasks there keep running after you close your laptop, and you can watch or take over through a remote desktop, or check in from your phone.
+- **A cloud computer** comes with Plus: a dedicated Linux machine with 4 vCPU and 8 GB of memory. Its fixed IP is yours alone, so your accounts work from one stable place, and your own subscriptions sign in on that machine: AIHubMix neither stores nor relays those credentials. Tasks there keep running after you close your laptop, and you can watch or take over through a remote desktop, or check in from your phone.
 - **Your own** Claude and ChatGPT subscriptions and API keys work in the app too.
 
 ## Get started

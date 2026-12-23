@@ -40,7 +40,7 @@
 
   // ---- the packs: bars to one scale, so 10% looks like 10% ----
   let pack = 1
-  const top = Math.max(...W.packs.map((p) => p.codex / p.pay))
+  const top = Math.max(...W.packs.map((p) => p.get / p.pay))
   const money = (n) => "$" + n.toLocaleString("en-US")
   const seg = $("seg"), thumb = seg.querySelector(".thumb"), bars = [...$("bars").children]
   const still = matchMedia("(prefers-reduced-motion: reduce)")
@@ -60,11 +60,11 @@
     seg.append(b)
     return b
   })
-  const shown = [0, 0, 0]
+  const shown = [0, 0]
   let counting
   function choose(i) {
     pack = i
-    const p = W.packs[i], to = [p.pay, p.claude, p.codex], from = [...shown]
+    const p = W.packs[i], to = [p.pay, p.get], from = [...shown]
     tabs.forEach((b, j) => { b.setAttribute("aria-checked", j === i); b.tabIndex = j === i ? 0 : -1 })
     thumb.style.transform = `translateX(${i * 100}%)`
     bars.forEach((b, j) => { b.querySelector("i").style.clipPath = `inset(0 ${100 - to[j] / p.pay / top * 100}% 0 0 round 3px)` })

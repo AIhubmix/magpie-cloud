@@ -146,10 +146,10 @@ server.listen(PORT, "127.0.0.1", async () => {
       const busy = (await page.calls("busy")).map((p) => p.busy)
       ok(busy.includes(true) && busy.at(-1) === false, `${engine}: says when it is at work`)
       // packs
-      for (const [pay, claude, codex] of [["$5", "$50", "$60"], ["$100", "$1,100", "$1,325"], ["$50", "$525", "$632"]]) {
+      for (const [pay, get] of [["$5", "$50"], ["$100", "$1,100"], ["$50", "$525"]]) {
         await f.getByRole("radio", { name: pay, exact: true }).click()
         await page.waitForTimeout(600)
-        ok((await f.locator("#bars b").allTextContents()).join() === [pay, claude, codex].join(), `${engine}: pack ${pay}`)
+        ok((await f.locator("#bars b").allTextContents()).join() === [pay, get].join(), `${engine}: pack ${pay}`)
       }
       const wide = await f.locator("#bars i").evaluateAll((es) => es.map((e) => 100 - parseFloat(getComputedStyle(e).clipPath.split(" ")[1])))
       ok(Math.abs(wide[1] / wide[0] - 10.5) < 0.1, `${engine}: bars to scale (${wide})`)
@@ -196,7 +196,7 @@ server.listen(PORT, "127.0.0.1", async () => {
       reset()
       const { f, ctx } = await open("lang=zh", { reducedMotion: "reduce" })
       await f.getByRole("radio", { name: "$100", exact: true }).click()
-      ok((await f.locator("#bars b").last().textContent()) === "$1,325", `${engine}: reduced motion, number`)
+      ok((await f.locator("#bars b").last().textContent()) === "$1,100", `${engine}: reduced motion, number`)
       ok(!(await f.locator("html").evaluate(() => document.getAnimations().length)), `${engine}: reduced motion`)
       await ctx.close()
     }
