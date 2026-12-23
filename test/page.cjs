@@ -107,7 +107,7 @@ server.listen(PORT, "127.0.0.1", async () => {
         await page.waitForTimeout(name === "idle" ? 700 : 3200)
         const m = await f.locator("html").evaluate((h) => [h.scrollWidth - h.clientWidth, h.scrollHeight])
         ok(m[0] <= 0, `${at} ${name}: overflows ${m[0]}px`)
-        ok(m[1] <= 860, `${at} ${name}: ${m[1]}px, more than one screen`)
+        ok(m[1] <= (w === 1000 ? 860 : 1300), `${at} ${name}: ${m[1]}px, too tall`)
         const cut = await f.locator("#go").evaluate((b) => b.scrollWidth - b.clientWidth)
         ok(cut <= 0, `${at} ${name}: button text cut`)
         if (w === 1000 || name === "idle") await shot(page, `${lang}-${w}-${name}`)
@@ -145,14 +145,11 @@ server.listen(PORT, "127.0.0.1", async () => {
       ok(!(await page.calls("url.open")).length, `${engine}: nothing sent to the browser`)
       const busy = (await page.calls("busy")).map((p) => p.busy)
       ok(busy.includes(true) && busy.at(-1) === false, `${engine}: says when it is at work`)
-      // packs
-      for (const [pay, get] of [["$5", "$50"], ["$100", "$1,100"], ["$50", "$525"]]) {
-        await f.getByRole("radio", { name: pay, exact: true }).click()
-        await page.waitForTimeout(600)
-        ok((await f.locator("#bars b").allTextContents()).join() === [pay, get].join(), `${engine}: pack ${pay}`)
-      }
-      const wide = await f.locator("#bars i").evaluateAll((es) => es.map((e) => 100 - parseFloat(getComputedStyle(e).clipPath.split(" ")[1])))
-      ok(Math.abs(wide[1] / wide[0] - 10.5) < 0.1, `${engine}: bars to scale (${wide})`)
+      // what each pack holds, once counted
+      ok((await f.locator(".pack .pay b").allTextContents()).join(" ") === "$5 $20 $50 $100", `${engine}: packs`)
+      ok((await f.locator(".pack .get").allTextContents()).join(" ") === "$50 $200 $525 $1,100", `${engine}: usage`)
+      ok((await f.locator(".pack .pill:visible").allInnerTexts()).join(" ") === "多送 5% 多送 10%", `${engine}: extra`)
+      ok((await f.locator(".price").innerText()).replace(/\s+/g, " ").includes("$19.9 / 首月 $99 次月起 $49.9 / 月"), `${engine}: Plus`)
       await f.locator("#pricing").click()
       await page.waitForFunction(() => log.some((x) => x.method === "url.open"))
       ok((await page.calls("url.open"))[0].url.startsWith("https://docs.aihubmix.com/cn/cloud/account/pricing-and-usage?utm_source=magpie"), `${engine}: pricing`)
@@ -195,8 +192,7 @@ server.listen(PORT, "127.0.0.1", async () => {
     { // reduced motion: straight to the result
       reset()
       const { f, ctx } = await open("lang=zh", { reducedMotion: "reduce" })
-      await f.getByRole("radio", { name: "$100", exact: true }).click()
-      ok((await f.locator("#bars b").last().textContent()) === "$1,100", `${engine}: reduced motion, number`)
+      ok((await f.locator(".get").last().textContent()) === "$1,100", `${engine}: reduced motion, number`)
       ok(!(await f.locator("html").evaluate(() => document.getAnimations().length)), `${engine}: reduced motion`)
       await ctx.close()
     }

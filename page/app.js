@@ -38,42 +38,38 @@
     try { await magpie.copy(url); say(t.linkCopied) } catch { say(t.failed, url) }
   }
 
-  // ---- the packs: bars to one scale, so 10% looks like 10% ----
-  let pack = 1
-  const top = Math.max(...W.packs.map((p) => p.get / p.pay))
-  const money = (n) => "$" + n.toLocaleString("en-US")
-  const seg = $("seg"), thumb = seg.querySelector(".thumb"), bars = [...$("bars").children]
+  // ---- what it costs ----
   const still = matchMedia("(prefers-reduced-motion: reduce)")
-  const tabs = W.packs.map((p, i) => {
-    const b = document.createElement("button")
-    b.type = "button"
-    b.setAttribute("role", "radio")
-    b.textContent = money(p.pay)
-    b.onclick = () => choose(i)
-    b.onkeydown = (e) => {
-      const d = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key]
-      if (!d) return
-      e.preventDefault()
-      choose((i + d + W.packs.length) % W.packs.length)
-      tabs[pack].focus()
-    }
-    seg.append(b)
-    return b
+  const fill = (text, v) => text.replace(/\{(\w+)\}/g, (_, k) => v[k])
+  const money = (n) => "$" + n.toLocaleString("en-US")
+  const best = W.packs.length - 1
+  const packs = W.packs.map((p, i) => {
+    const li = $("packT").content.firstElementChild.cloneNode(true)
+    li.classList.toggle("best", i === best)
+    li.querySelector(".pay b").textContent = money(p.pay)
+    $("packs").append(li)
+    // what a pack holds over ten times its price
+    return { ...p, li, extra: Math.round((p.get / p.pay / 10 - 1) * 100) }
   })
-  const shown = [0, 0]
-  let counting
-  function choose(i) {
-    pack = i
-    const p = W.packs[i], to = [p.pay, p.get], from = [...shown]
-    tabs.forEach((b, j) => { b.setAttribute("aria-checked", j === i); b.tabIndex = j === i ? 0 : -1 })
-    thumb.style.transform = `translateX(${i * 100}%)`
-    bars.forEach((b, j) => { b.querySelector("i").style.clipPath = `inset(0 ${100 - to[j] / p.pay / top * 100}% 0 0 round 3px)` })
-    cancelAnimationFrame(counting)
-    const t0 = performance.now(), ms = still.matches ? 0 : 320
+  function prices() {
+    for (const { li, get, extra } of packs) {
+      li.querySelector(".pill").hidden = !extra
+      li.querySelector(".pill span").textContent = fill(t.extra, { n: extra })
+      li.querySelector(".can").textContent = t.can
+      li.querySelector(".get").textContent = money(get)
+    }
+    $("now").textContent = money(W.plus.first)
+    $("was").textContent = money(W.plus.was)
+    $("then").textContent = fill(t.then, { p: money(W.plus.then) })
+  }
+  // the amounts count up from what is paid, once
+  function count() {
+    if (still.matches) return
+    const t0 = performance.now()
     const step = (now) => {
-      const k = ms ? Math.min(1, Math.max(0, now - t0) / ms) : 1, e = 1 - (1 - k) ** 3
-      bars.forEach((b, j) => { shown[j] = Math.round(from[j] + (to[j] - from[j]) * e); b.querySelector("b").textContent = money(shown[j]) })
-      if (k < 1) counting = requestAnimationFrame(step)
+      const k = Math.min(1, Math.max(0, now - t0) / 700), e = 1 - (1 - k) ** 3
+      for (const p of packs) p.li.querySelector(".get").textContent = money(Math.round(p.pay + (p.get - p.pay) * e))
+      if (k < 1) requestAnimationFrame(step)
     }
     step(t0)
   }
@@ -81,7 +77,6 @@
   // ---- the client ----
   const go = $("go"), more = $("more")
   let s = null, polling, lost = 0, act = () => {}, side = () => {}
-  const fill = (text, v) => text.replace(/\{(\w+)\}/g, (_, k) => v[k])
   const mb = (n) => Math.round(n / 1e6)
 
   function view() {
@@ -165,7 +160,7 @@
   function paint() {
     t = W.text(lang)
     document.querySelectorAll("[data-t]").forEach((e) => { e.textContent = t[e.dataset.t] })
-    seg.setAttribute("aria-label", t.pack)
+    prices()
     draw()
   }
 
@@ -179,6 +174,6 @@
   if (token) try { s = await ask("GET", "state") } catch {}
   paint()
   $("main").hidden = false
-  requestAnimationFrame(() => choose(pack))
+  count()
   if (token) next(working() ? 300 : 3000)
 })()
