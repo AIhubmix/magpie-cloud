@@ -42,7 +42,11 @@
   const fill = (text, v) => text.replace(/\{(\w+)\}/g, (_, k) => v[k])
 
   // ---- the client ----
-  const go = $("go"), more = $("more")
+  // the button is at the top and again at the end, and both say the same
+  const acts = [...document.querySelectorAll(".acts")].map((el) => {
+    const at = (s) => el.querySelector(s)
+    return { go: at(".primary"), text: at(".goText"), meta: at(".meta"), metaText: at(".metaText"), more: at(".more") }
+  })
   let s = null, polling, lost = 0, act = () => {}, side = () => {}
   const mb = (n) => Math.round(n / 1e6)
 
@@ -76,15 +80,19 @@
   }
   function draw() {
     const v = view()
-    put($("goText"), v.go)
-    go.classList.toggle("busy", !!v.busy)
-    go.setAttribute("aria-disabled", !!v.busy)
-    go.style.setProperty("--at", v.busy ? v.at : 0)
-    put($("metaText"), v.meta || "")
-    $("meta").classList.toggle("bad", !!v.bad)
-    $("meta").classList.toggle("good", !!v.good)
-    more.hidden = !v.more
-    more.textContent = v.more?.text || ""
+    const get = !v.busy && [t.install, t.browser].includes(v.go)
+    for (const { go, text, meta, metaText, more } of acts) {
+      put(text, v.go)
+      go.classList.toggle("busy", !!v.busy)
+      go.classList.toggle("gets", get)
+      go.setAttribute("aria-disabled", !!v.busy)
+      go.style.setProperty("--at", v.busy ? v.at : 0)
+      put(metaText, v.meta || "")
+      meta.classList.toggle("bad", !!v.bad)
+      meta.classList.toggle("good", !!v.good)
+      more.hidden = !v.more
+      more.textContent = v.more?.text || ""
+    }
     act = v.busy ? () => {} : v.on
     side = v.more?.on || (() => {})
   }
@@ -127,11 +135,11 @@
   function paint() {
     t = W.text(lang)
     document.querySelectorAll("[data-t]").forEach((e) => { e.textContent = t[e.dataset.t] })
+    $("win").setAttribute("aria-label", t.wLabel)
     draw()
   }
 
-  go.onclick = () => act()
-  more.onclick = () => side()
+  for (const { go, more } of acts) { go.onclick = () => act(); more.onclick = () => side() }
   $("plan").onclick = () => visit(links().plan)
   // the theme's colours the bridge paints itself; only a new language is ours
   magpie.onTheme((x) => { if (x.lang !== lang) { lang = x.lang; paint() } })
@@ -140,5 +148,39 @@
   if (token) try { s = await ask("GET", "state") } catch {}
   paint()
   $("main").hidden = false
+  demo(still.matches)
   if (token) next(working() ? 300 : 3000)
 })()
+
+// What moves below the button. Each part comes in a little before it is
+// reached, so the page's end never looks empty. The two that tell something
+// wait to be seen: the price that shrinks to a tenth, and the window, which
+// plays one task through, once, and rests on it finished.
+function demo(still) {
+  const parts = document.querySelectorAll(".see"), price = document.querySelector(".vs"), win = document.getElementById("win")
+  const wait = (ms) => new Promise((r) => setTimeout(r, ms))
+  const rows = [...win.querySelectorAll(".tr")], small = [...win.querySelectorAll(".sum .pr:has(.ck)")]
+  const at = (n) => {
+    for (const list of [rows, small]) list.forEach((r, i) => { r.classList.toggle("ok", i < n); r.classList.toggle("doing", i === n) })
+    win.querySelectorAll(".n").forEach((b) => { b.textContent = Math.min(n, 4) })
+    win.classList.toggle("over", n > 3)
+  }
+  async function play() {
+    for (const s of win.querySelectorAll(".step")) { s.classList.add("on"); await wait(s.matches(".me") ? 500 : 420) }
+    at(0)
+    for (const [n, ms] of [[1, 1100], [2, 1500], [3, 1900], [4, 1500]]) { await wait(ms); at(n) }
+  }
+  if (still || !globalThis.IntersectionObserver) {
+    for (const p of [...parts, price]) p.classList.add("seen")
+    win.querySelectorAll(".step").forEach((s) => s.classList.add("on"))
+    return at(4)
+  }
+  const when = (els, opts, then) => {
+    const io = new IntersectionObserver((es) => { for (const e of es) if (e.isIntersecting) { io.unobserve(e.target); then(e.target) } }, opts)
+    els.forEach((el) => io.observe(el))
+  }
+  const seen = (el) => el.classList.add("seen")
+  when(parts, { rootMargin: "0px 0px 240px" }, seen)
+  when([price], { threshold: 0.8 }, seen)
+  when([win], { threshold: 0.2 }, play)
+}

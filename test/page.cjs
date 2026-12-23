@@ -107,9 +107,13 @@ server.listen(PORT, "127.0.0.1", async () => {
         await page.waitForTimeout(name === "idle" ? 700 : 3200)
         const m = await f.locator("html").evaluate((h) => [h.scrollWidth - h.clientWidth, h.scrollHeight])
         ok(m[0] <= 0, `${at} ${name}: overflows ${m[0]}px`)
-        ok(m[1] <= (w === 1000 ? 860 : 1400), `${at} ${name}: ${m[1]}px, too tall`)
-        const cut = await f.locator("#go").evaluate((b) => b.scrollWidth - b.clientWidth)
+        ok(m[1] >= 1700 && m[1] <= (w === 1000 ? 2300 : 2800), `${at} ${name}: ${m[1]}px tall`)
+        const end = await f.locator("#meta").evaluate((e) => e.getBoundingClientRect().bottom)
+        ok(end <= 560, `${at} ${name}: the button ends at ${end}px, below the first look`)
+        const cut = await f.locator(".primary").evaluateAll((bs) => Math.max(...bs.map((b) => b.scrollWidth - b.clientWidth)))
         ok(cut <= 0, `${at} ${name}: button text cut`)
+        const same = await f.locator(".acts").evaluateAll((as) => new Set(as.map((a) => a.innerText.trim() + a.querySelector(".primary").className)).size)
+        ok(same === 1, `${at} ${name}: the two buttons differ`)
         if (w === 1000 || name === "idle") await shot(page, `${lang}-${w}-${name}`)
       }
       const empty = await f.locator("[data-t]").evaluateAll((es) => es.filter((e) => !e.textContent.trim() || e.textContent === "undefined").length)
@@ -145,7 +149,7 @@ server.listen(PORT, "127.0.0.1", async () => {
       ok(!(await page.calls("url.open")).length, `${engine}: nothing sent to the browser`)
       const busy = (await page.calls("busy")).map((p) => p.busy)
       ok(busy.includes(true) && busy.at(-1) === false, `${engine}: says when it is at work`)
-      ok((await f.locator(".perks li").count()) === 6, `${engine}: perks`)
+      ok((await f.locator(".perks > li").count()) === 6, `${engine}: perks`)
       ok(!/[$€]\s?\d|\d\s?\$/.test(await f.locator("#main").innerText()), `${engine}: no amounts`)
       await f.locator("#plan").click()
       await page.waitForFunction(() => log.some((x) => x.method === "url.open"))
@@ -186,10 +190,28 @@ server.listen(PORT, "127.0.0.1", async () => {
       ok((await older.f.locator("#sayValue").inputValue()).startsWith("https://aihubmix.com/cloud"), `${engine}: link shown`)
       await older.ctx.close()
     }
+    { // a big window has no empty end, and the window plays its task to the finish
+      reset(); calls.length = 0
+      const { page, f, ctx } = await open("lang=zh", { viewport: { width: 2350, height: 1330 } })
+      await f.locator(".perks.seen").waitFor({ timeout: 3000 })
+      await page.waitForTimeout(800) // until they stand still
+      const top = await f.locator(".perks").evaluate((e) => e.getBoundingClientRect().top)
+      ok(top <= 1330 - 100, `${engine}: the cards start at ${top}px, out of a big window's sight`)
+      ok(!(await f.locator("#win.over").count()), `${engine}: the task is under way`)
+      await f.locator("#win.over").waitFor({ timeout: 15000 })
+      ok((await f.locator("#win .n").allInnerTexts()).join() === "4,4", `${engine}: plan done`)
+      await f.locator(".last-call .primary").click()
+      ok(await says(f, "#go", "正在下载 0%"), `${engine}: the second button installs too`)
+      await f.locator(".last-call .more").click()
+      ok(await says(f, "#go", "安装客户端") && calls.join() === "install,cancel", `${engine}: and cancels`)
+      ok((await f.locator(".see:not(.seen), .vs:not(.seen)").count()) === 0, `${engine}: every part came in`)
+      await ctx.close()
+    }
     { // reduced motion: straight to the result
       reset()
       const { f, ctx } = await open("lang=zh", { reducedMotion: "reduce" })
       ok(!(await f.locator("html").evaluate(() => document.getAnimations().length)), `${engine}: reduced motion`)
+      ok(await f.locator("html").evaluate(() => document.querySelector("#win").classList.contains("over") && !document.querySelector(".see:not(.seen), .step:not(.on)")), `${engine}: reduced motion shows it all`)
       await ctx.close()
     }
     await browser.close()
