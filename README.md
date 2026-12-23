@@ -4,21 +4,10 @@ AIHubMix Cloud 是一个 coding 客户端，内置 Coding Plan：在同一个客
 
 ## 1 折用 Claude 与 GPT
 
-| 加油包 | Claude 与 GPT 可用额度 |
-| --- | --- |
-| $5 | $50 |
-| **$20** | **$200** |
-| $50 | $525 |
-| $100 | $1,100 |
-
-Claude 与 GPT 同价，都是 1 折。可用额度按官方 API 价格计算，两个系列共用，可以混着用。
-
-## Coding Plan 包含什么
-
-- **每月模型用量**：开通 Plus 就有 Claude、GPT、DeepSeek 等模型可用，用量到点自动恢复。
-- **加油包**：用量不够时随时加，自动接上，任务不中断。可以叠加，每份 30 天内有效。
-- **一台专属云电脑**：独立 IP，安全可靠，随 Plus 一起开通，不用另外买服务器。
-- **已有的订阅和 Key**：你自己的 Claude、ChatGPT 订阅和 API Key，也能加进客户端一起用。
+- **1 折计费**：Claude 与 GPT 系列同价，都按官方 API 价格的 1 折算，可以混着用。
+- **每月自带用量**：开通 Plus 就有 Claude、GPT、DeepSeek 等模型可用，用量到点自动恢复。
+- **用量随时加**：不够时加一份加油包，1 折计费，自动接上，任务不中断。
+- **自己的订阅也能用**：Claude、ChatGPT 订阅和 API Key 都能加进客户端，随时切换。
 
 ## 客户端能做什么
 
@@ -26,9 +15,9 @@ Claude 与 GPT 同价，都是 1 折。可用额度按官方 API 价格计算，
 - **直接改你电脑上的项目**：Agent 在你授权的电脑上读写文件、运行命令。
 - **边做边看**：改动、文件、网页预览和终端都在对话右侧。
 - **多件事一起做**：分屏同时看几个对话，子代理并行处理。
-- **用量看得清**：剩多少、什么时候重置、每一笔加油包扣了多少，都能查到。
+- **用量看得清**：剩多少、什么时候重置、花在哪些任务上，都能查到。
 
-## 云电脑有什么用
+## 自带一台专属云电脑
 
 - **独立 IP，安全可靠**：每个账号一台专属主机，独享固定出口 IP，不和别人共用，账号环境长期稳定。你自己的订阅在这台主机上登录授权，AIHubMix 不保存、不中转你的凭据。
 - **合上电脑也不停**：任务在云电脑上跑，关掉客户端、合上电脑，也会继续跑完。
@@ -44,17 +33,14 @@ Claude 与 GPT 同价，都是 1 折。可用额度按官方 API 价格计算，
 1. 安装这个插件，在侧栏打开 **AIHubMix Cloud**。
 2. 点 **安装客户端**，下载和安装都在 magpie 里完成，不用去网页。
 3. 在客户端里登录并开通 Plus，选 Claude Code 或 Codex 开始写代码。
-4. 用量不够时，在客户端里买加油包接着用。
 
 macOS 需要 13 或更高版本。Windows 下载完会打开安装程序，按提示完成即可。
 
 ## 常见问题
 
-**没有 Plus 能用吗？** 可以登录和浏览，运行任务和购买加油包需要先开通 Plus。
+**没有 Plus 能用吗？** 可以登录和浏览全部功能，运行任务需要[开通 Plus](https://docs.aihubmix.com/cn/cloud/account/plus?utm_source=magpie&utm_medium=plugin&utm_content=readme_plan)。
 
-**加油包能在别的工具里用吗？** 不能，只在 AIHubMix Cloud 里使用。想在 magpie 里用 AIHubMix 的 API，请到「供应商」页添加 AiHubMix。
-
-**价格会变吗？** 可能随模型更新调整，以[价格说明](https://docs.aihubmix.com/cn/cloud/account/pricing-and-usage?utm_source=magpie&utm_medium=plugin&utm_content=readme_pricing)为准。
+**1 折能在别的工具里用吗？** 只在 AIHubMix Cloud 里使用。想在 magpie 里用 AIHubMix 的 API，请到「供应商」页添加 AiHubMix。
 
 ## 插件会做什么
 
@@ -66,17 +52,9 @@ macOS 需要 13 或更高版本。Windows 下载完会打开安装程序，按�
 
 A coding app with a coding plan built in. Use Claude Code and Codex in one place, with Claude and GPT models billed at 90% off, plus a cloud computer of your own.
 
-| Top-up pack | Usage of Claude and GPT |
-| --- | --- |
-| $5 | $50 |
-| **$20** | **$200** |
-| $50 | $525 |
-| $100 | $1,100 |
-
-Claude and GPT cost the same: 90% off. Usage is counted at official API prices, and both draw on the same balance.
-
+- **90% off**: Claude and GPT cost the same, a tenth of official API prices.
 - **Monthly usage**: Plus includes Claude, GPT, DeepSeek and other models, and usage resets on its own.
-- **Top-up packs** pick up when you need more, so tasks keep going. They need Plus, can be stacked, last 30 days, and are used in AIHubMix Cloud.
+- **More when you need it**: top-up packs, billed at 90% off, pick up on their own, so tasks keep going.
 - **A cloud computer** comes with Plus: a dedicated Linux machine with 4 vCPU and 8 GB of memory. Its fixed IP is yours alone, so your accounts work from one stable place, and your own subscriptions sign in on that machine: AIHubMix neither stores nor relays those credentials. Tasks there keep running after you close your laptop, and you can watch or take over through a remote desktop, or check in from your phone.
 - **Your own** Claude and ChatGPT subscriptions and API keys work in the app too.
 
@@ -86,7 +64,7 @@ Claude and GPT cost the same: 90% off. Usage is counted at official API prices, 
 2. Press **Install the app**. It downloads and installs from inside magpie.
 3. Sign in, subscribe to Plus, and start a task with Claude Code or Codex.
 
-Prices may change: see [current pricing](https://docs.aihubmix.com/en/cloud/account/pricing-and-usage?utm_source=magpie&utm_medium=plugin&utm_content=readme_pricing).
+Running tasks needs Plus: [about Plus](https://docs.aihubmix.com/en/cloud/account/plus?utm_source=magpie&utm_medium=plugin&utm_content=readme_plan). The 90% off is for use in AIHubMix Cloud.
 
 ## What this plugin does
 

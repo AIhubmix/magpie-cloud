@@ -38,41 +38,8 @@
     try { await magpie.copy(url); say(t.linkCopied) } catch { say(t.failed, url) }
   }
 
-  // ---- what it costs ----
   const still = matchMedia("(prefers-reduced-motion: reduce)")
   const fill = (text, v) => text.replace(/\{(\w+)\}/g, (_, k) => v[k])
-  const money = (n) => "$" + n.toLocaleString("en-US")
-  const best = W.packs.length - 1
-  const packs = W.packs.map((p, i) => {
-    const li = $("packT").content.firstElementChild.cloneNode(true)
-    li.classList.toggle("best", i === best)
-    li.querySelector(".pay b").textContent = money(p.pay)
-    $("packs").append(li)
-    // what a pack holds over ten times its price
-    return { ...p, li, extra: Math.round((p.get / p.pay / 10 - 1) * 100) }
-  })
-  function prices() {
-    for (const { li, get, extra } of packs) {
-      li.querySelector(".pill").hidden = !extra
-      li.querySelector(".pill span").textContent = fill(t.extra, { n: extra })
-      li.querySelector(".can").textContent = t.can
-      li.querySelector(".get").textContent = money(get)
-    }
-    $("now").textContent = money(W.plus.first)
-    $("was").textContent = money(W.plus.was)
-    $("then").textContent = fill(t.then, { p: money(W.plus.then) })
-  }
-  // the amounts count up from what is paid, once
-  function count() {
-    if (still.matches) return
-    const t0 = performance.now()
-    const step = (now) => {
-      const k = Math.min(1, Math.max(0, now - t0) / 700), e = 1 - (1 - k) ** 3
-      for (const p of packs) p.li.querySelector(".get").textContent = money(Math.round(p.pay + (p.get - p.pay) * e))
-      if (k < 1) requestAnimationFrame(step)
-    }
-    step(t0)
-  }
 
   // ---- the client ----
   const go = $("go"), more = $("more")
@@ -160,13 +127,12 @@
   function paint() {
     t = W.text(lang)
     document.querySelectorAll("[data-t]").forEach((e) => { e.textContent = t[e.dataset.t] })
-    prices()
     draw()
   }
 
   go.onclick = () => act()
   more.onclick = () => side()
-  $("pricing").onclick = () => visit(links().pricing)
+  $("plan").onclick = () => visit(links().plan)
   // the theme's colours the bridge paints itself; only a new language is ours
   magpie.onTheme((x) => { if (x.lang !== lang) { lang = x.lang; paint() } })
   magpie.onVisibility?.((seen) => { if (seen && token) look() })
@@ -174,6 +140,5 @@
   if (token) try { s = await ask("GET", "state") } catch {}
   paint()
   $("main").hidden = false
-  count()
   if (token) next(working() ? 300 : 3000)
 })()

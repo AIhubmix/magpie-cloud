@@ -10,6 +10,6 @@ globalThis.CloudLinks = (lang) => {
     // through magpie web, an old magpie), a failed install, or Linux.
     download: `https://aihubmix.com/cloud?lang=${l}&${mark("page_download")}#download`,
     web: `https://aihubmix.com/cloud?lang=${l}&${mark("page_web")}`,
-    pricing: `https://docs.aihubmix.com/${docs}/cloud/account/pricing-and-usage?${mark("page_pricing")}`,
+    plan: `https://docs.aihubmix.com/${docs}/cloud/account/plus?${mark("page_plan")}`,
   }
 }
