@@ -1,22 +1,23 @@
 # AIHubMix Cloud
 
-AIHubMix Cloud 是一个 coding 客户端，内置 Coding Plan：在同一个客户端里用 Claude Code 和 Codex 写代码，Claude 与 GPT 系列模型低至官方 API 价格的 1 折。
+AIHubMix Cloud 是一个 coding 客户端，内置 Coding Plan：在同一个客户端里用 Claude Code 和 Codex 写代码，Claude 与 GPT 系列模型 1 折计费，还配有一台云电脑。
 
 ## 1 折用 Claude 与 GPT
 
-| 加油包 | 用 Claude 系列 | 用 GPT 系列 |
+| 加油包 | Claude 系列可用 | GPT 系列可用 |
 | --- | --- | --- |
 | $5 | $50 | $60 |
 | **$20** | **$200** | **$240** |
 | $50 | $525 | $632 |
 | $100 | $1,100 | $1,325 |
 
-表里是整份加油包只用其中一个系列时，按官方 API 价格能用到的金额。两个系列共用一笔余额，可以混着用。
+可用金额按官方 API 价格计算，是全部用于一个系列时的数。两个系列共用余额，可以混着用。
 
 ## Coding Plan 包含什么
 
-- **Plus 套餐**：按月订阅，自带 Claude、GPT、DeepSeek 等模型的用量，按每天、每周、每月计算，到点自动恢复。
-- **加油包**：Plus 用量用完后自动接上，任务不中断。1 折指的就是加油包，每份 30 天内有效，可以叠加。
+- **每月模型用量**：开通 Plus 就有 Claude、GPT、DeepSeek 等模型可用，用量到点自动恢复。
+- **加油包**：用量不够时随时加，自动接上，任务不中断。可以叠加，每份 30 天内有效。
+- **一台专属云电脑**：随 Plus 一起开通，不用另外买服务器。
 - **已有的订阅和 Key**：你自己的 Claude、ChatGPT 订阅和 API Key，也能加进客户端一起用。
 
 ## 客户端能做什么
@@ -24,8 +25,19 @@ AIHubMix Cloud 是一个 coding 客户端，内置 Coding Plan：在同一个客
 - **Claude Code 和 Codex 都能用**：每个对话自己选，做到一半也能换另一个接着做。
 - **直接改你电脑上的项目**：Agent 在你授权的电脑上读写文件、运行命令。
 - **边做边看**：改动、文件、网页预览和终端都在对话右侧。
-- **多件事一起做**：分屏同时看几个对话，子代理并行处理，定时任务自动运行。
+- **多件事一起做**：分屏同时看几个对话，子代理并行处理。
 - **用量看得清**：剩多少、什么时候重置、每一笔加油包扣了多少，都能查到。
+
+## 云电脑有什么用
+
+- **合上电脑也不停**：任务在云电脑上跑，关掉客户端、合上电脑，也会继续跑完。
+- **不占你的电脑**：独立的 Linux 环境，4 核 CPU、8 GB 内存，装依赖、跑测试都在云端完成。
+- **独立公网 IP**：开通时可以选出口地区。
+- **看得见，也能上手**：随时打开远程桌面看 Agent 在做什么，需要登录网站或输入验证码时，自己接手操作。
+- **手机上接着看**：出门在外也能查看进度、回复和批准。
+- **定时自动运行**：把重复的工作交给它，到点就跑。
+
+在哪里跑由你选：项目在本机，就用你的电脑；要长时间跑，就交给云电脑。
 
 ## 开始使用
 
@@ -52,7 +64,7 @@ macOS 需要 13 或更高版本。Windows 下载完会打开安装程序，按�
 
 # AIHubMix Cloud (English)
 
-A coding app with a coding plan built in. Use Claude Code and Codex in one place, with Claude and GPT models at up to 90% off official API prices.
+A coding app with a coding plan built in. Use Claude Code and Codex in one place, with Claude and GPT models billed at 90% off, plus a cloud computer of your own.
 
 | Top-up pack | On Claude models | On GPT models |
 | --- | --- | --- |
@@ -63,8 +75,9 @@ A coding app with a coding plan built in. Use Claude Code and Codex in one place
 
 Usage at official API prices if the whole pack goes to one family. Both draw on the same balance.
 
-- **Plus** is the monthly plan and includes usage of Claude, GPT, DeepSeek and other models.
-- **Top-up packs** take over when Plus usage runs out. The 90% off is for these packs. They need Plus, last 30 days, can be stacked, and are used only in AIHubMix Cloud.
+- **Monthly usage**: Plus includes Claude, GPT, DeepSeek and other models, and usage resets on its own.
+- **Top-up packs** pick up when you need more, so tasks keep going. They need Plus, can be stacked, last 30 days, and are used in AIHubMix Cloud.
+- **A cloud computer** comes with Plus: a dedicated Linux machine with 4 vCPU, 8 GB of memory and its own public IP. Tasks there keep running after you close your laptop, and you can watch or take over through a remote desktop, or check in from your phone.
 - **Your own** Claude and ChatGPT subscriptions and API keys work in the app too.
 
 ## Get started
