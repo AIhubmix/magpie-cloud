@@ -157,7 +157,7 @@
 // wait to be seen: the price that shrinks to a tenth, and the window, which
 // plays one task through, once, and rests on it finished.
 function demo(still) {
-  const parts = document.querySelectorAll(".see"), price = document.querySelector(".vs"), win = document.getElementById("win")
+  const parts = document.querySelectorAll(".see"), price = document.querySelector(".fall"), win = document.getElementById("win")
   const wait = (ms) => new Promise((r) => setTimeout(r, ms))
   const rows = [...win.querySelectorAll(".tr")], small = [...win.querySelectorAll(".sum .pr:has(.ck)")]
   const at = (n) => {

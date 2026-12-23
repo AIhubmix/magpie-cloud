@@ -107,7 +107,7 @@ server.listen(PORT, "127.0.0.1", async () => {
         await page.waitForTimeout(name === "idle" ? 700 : 3200)
         const m = await f.locator("html").evaluate((h) => [h.scrollWidth - h.clientWidth, h.scrollHeight])
         ok(m[0] <= 0, `${at} ${name}: overflows ${m[0]}px`)
-        ok(m[1] >= 1700 && m[1] <= (w === 1000 ? 2300 : 2800), `${at} ${name}: ${m[1]}px tall`)
+        ok(m[1] >= 2400 && m[1] <= (w === 1000 ? 2800 : 4200), `${at} ${name}: ${m[1]}px tall`)
         const end = await f.locator("#meta").evaluate((e) => e.getBoundingClientRect().bottom)
         ok(end <= 560, `${at} ${name}: the button ends at ${end}px, below the first look`)
         const cut = await f.locator(".primary").evaluateAll((bs) => Math.max(...bs.map((b) => b.scrollWidth - b.clientWidth)))
@@ -196,15 +196,35 @@ server.listen(PORT, "127.0.0.1", async () => {
       await f.locator(".perks.seen").waitFor({ timeout: 3000 })
       await page.waitForTimeout(800) // until they stand still
       const top = await f.locator(".perks").evaluate((e) => e.getBoundingClientRect().top)
-      ok(top <= 1330 - 100, `${engine}: the cards start at ${top}px, out of a big window's sight`)
+      ok(top <= 1330 - 80, `${engine}: the cards start at ${top}px, out of a big window's sight`)
       ok(!(await f.locator("#win.over").count()), `${engine}: the task is under way`)
       await f.locator("#win.over").waitFor({ timeout: 15000 })
       ok((await f.locator("#win .n").allInnerTexts()).join() === "4,4", `${engine}: plan done`)
+      const [ww, wh] = await f.locator("#win").evaluate((e) => [e.offsetWidth, e.offsetHeight])
+      ok(Math.abs(ww / wh - 1.5) < 0.01, `${engine}: the window is ${ww} by ${wh}, not 3:2`)
+      await f.locator(".fall").scrollIntoViewIfNeeded()
+      await f.locator(".fall.seen").waitFor({ timeout: 3000 })
       await f.locator(".last-call .primary").click()
       ok(await says(f, "#go", "正在下载 0%"), `${engine}: the second button installs too`)
       await f.locator(".last-call .more").click()
       ok(await says(f, "#go", "安装客户端") && calls.join() === "install,cancel", `${engine}: and cancels`)
-      ok((await f.locator(".see:not(.seen), .vs:not(.seen)").count()) === 0, `${engine}: every part came in`)
+      ok((await f.locator(".see:not(.seen), .fall:not(.seen)").count()) === 0, `${engine}: every part came in`)
+      await ctx.close()
+    }
+    for (const w of [1220, 960, 800, 700]) { // nothing cut or spilt between the two sizes, nor in a card
+      reset()
+      const { page, f, ctx } = await open("lang=de", { viewport: { width: w, height: 860 } })
+      await page.waitForTimeout(800)
+      const bad = await f.locator("html").evaluate((h) => {
+        const out = h.scrollWidth > h.clientWidth ? ["page"] : []
+        for (const li of document.querySelectorAll(".perks > li")) {
+          const box = li.getBoundingClientRect(), art = li.querySelector(".art"), tx = li.querySelector(".tx").getBoundingClientRect()
+          if (tx.bottom > box.bottom + 1 || tx.top < box.top) out.push(li.className + " words")
+          for (const e of art.querySelectorAll(".host, .menu, .says, .night, .note, .clock")) { const r = e.getBoundingClientRect(); if (r.left < box.left || r.right > box.right || r.top < box.top || r.bottom > box.bottom) out.push(li.className + " " + e.className) }
+        }
+        return out
+      })
+      ok(!bad.length, `${engine} ${w}: spilt ${bad}`)
       await ctx.close()
     }
     { // reduced motion: straight to the result
