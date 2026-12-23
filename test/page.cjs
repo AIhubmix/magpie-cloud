@@ -1,15 +1,17 @@
 // Opens the page as magpie does: a frame with sandbox="allow-scripts", magpie's
-// page policy and its own bridge.js. BRIDGE is another
-// copy of magpie's internal/gui/pagebridge.js than vendor's; SHOTS a folder for screenshots; SERVE=1 keeps
-// the preview running.
-const http = require("node:http"), fs = require("node:fs"), path = require("node:path")
+// page policy and its own bridge.js, going on to the plugin's service.
+//   node test/page.cjs             WebKit and Chromium, with a client that only pretends
+//   SHOTS=<folder> …               keeps screenshots
+//   SERVE=1 node test/page.cjs     a preview that really downloads, checks and installs the
+//                                  client, into a folder of its own and shown in Finder
+const http = require("node:http"), fs = require("node:fs"), path = require("node:path"), os = require("node:os")
 const root = path.join(__dirname, "..", "page")
-const bridge = fs.readFileSync(process.env.BRIDGE || path.join(__dirname, "vendor/pagebridge.js"), "utf8")
+const bridge = fs.readFileSync(process.env.BRIDGE || path.join(__dirname, "../lib/bridge/pagebridge.js"), "utf8")
 const PORT = Number(process.env.PORT || 4237)
 const TYPES = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".svg": "image/svg+xml", ".png": "image/png" }
-const LIGHT = { bg: "#f4f4f6", card: "#ffffff", fg: "#1c1c21", "fg-2": "#4b4b53", muted: "#68686f", faint: "#8a8a92", line: "#e3e3e8", accent: "#4f46e5", "accent-soft": "#eeedfd", "accent-fg": "#ffffff", green: "#15803d" }
-const DARK = { bg: "#1a1a1e", card: "#232327", fg: "#ededf1", "fg-2": "#b9b9c1", muted: "#9c9ca6", faint: "#90909a", line: "#333339", accent: "#a5b4fc", "accent-soft": "#2b2c47", "accent-fg": "#14142a", green: "#4ade80" }
-const host = `<!doctype html><meta charset="utf-8"><title>preview</title><style>body{margin:0}iframe{border:0;width:100vw;height:100vh;display:block}</style>
+const LIGHT = { bg: "#f4f4f6", card: "#ffffff", fg: "#1c1c21", "fg-2": "#4b4b53", muted: "#68686f", faint: "#8a8a92", line: "#e3e3e8", accent: "#4f46e5", "accent-soft": "#eeedfd", "accent-fg": "#ffffff", green: "#15803d", red: "#dc2626" }
+const DARK = { bg: "#1a1a1e", card: "#232327", fg: "#ededf1", "fg-2": "#b9b9c1", muted: "#9c9ca6", faint: "#90909a", line: "#333339", accent: "#a5b4fc", "accent-soft": "#2b2c47", "accent-fg": "#14142a", green: "#4ade80", red: "#f87171" }
+const host = (service) => `<!doctype html><meta charset="utf-8"><title>preview</title><style>body{margin:0}iframe{border:0;width:100vw;height:100vh;display:block}</style>
 <script>
 const q = new URLSearchParams(location.search), L = ${JSON.stringify(LIGHT)}, D = ${JSON.stringify(DARK)}
 window.log = []
@@ -20,7 +22,8 @@ addEventListener("message", (e) => {
   if (m.method === "size") return
   log.push({ method: m.method, params: m.params })
   const answer = (r) => e.source.postMessage({ magpie: 1, id: m.id, ...r }, "*")
-  if (m.method === "hello") return answer({ result: { ...theme(), context: {}, service: "", visible: true } })
+  if (m.method === "hello") return answer({ result: { ...theme(), context: {}, service: q.get("web") === "1" ? "x/" : "", visible: true } })
+  if (m.method === "options.get") return answer({ result: { port: ${service} } })
   if (q.get("refuse") === "1") return answer({ error: "refused" })
   if (m.method === "url.open") { if (q.get("live") === "1") window.open(m.params.url); return answer({ result: { ok: true } }) }
   if (m.method === "text.copy") { if (q.get("live") === "1") navigator.clipboard.writeText(m.params.text); return answer({ result: { ok: true } }) }
@@ -29,9 +32,10 @@ addEventListener("message", (e) => {
 window.setLang = (l) => { q.set("lang", l); document.querySelector("iframe").contentWindow.postMessage({ magpie: 1, event: "theme", data: theme() }, "*") }
 </script><iframe sandbox="allow-scripts" referrerpolicy="no-referrer"></iframe>
 <script>document.querySelector("iframe").src = "/p/" + (q.get("old") || "new") + "/index.html"</script>`
+let servicePort = 0
 const server = http.createServer((req, res) => {
   const u = new URL(req.url, "http://x")
-  if (u.pathname === "/") { res.setHeader("content-type", "text/html"); return res.end(host) }
+  if (u.pathname === "/") { res.setHeader("content-type", "text/html"); return res.end(host(servicePort)) }
   const m = u.pathname.match(/^\/p\/(\w+)\/(.+)$/)
   if (!m) { res.statusCode = 404; return res.end() }
   const own = `http://127.0.0.1:${PORT}/p/${m[1]}/`
@@ -49,10 +53,31 @@ const server = http.createServer((req, res) => {
   res.end(fs.readFileSync(f))
 })
 
+// a client that pretends, moved by the test
+const LATEST = { version: "0.1.25", size: 130293779 }
+let st
+const reset = (x = {}) => { st = { platform: "darwin", supported: true, installed: null, latest: LATEST, job: { phase: "idle" }, ...x } }
+const calls = []
+const pretend = {
+  state: async () => st,
+  install: async () => { calls.push("install"); st.job = { phase: "downloading", got: 0, total: LATEST.size, version: LATEST.version } },
+  cancel: () => { calls.push("cancel"); st.job = { phase: "idle" } },
+  open: async () => { calls.push("open") },
+}
+
 let bad = 0, n = 0
 const ok = (cond, what) => { n++; if (!cond) { bad++; console.log("FAIL", what) } }
 server.listen(PORT, "127.0.0.1", async () => {
-  if (process.env.SERVE) return console.log(`http://127.0.0.1:${PORT}/?lang=zh&live=1`)
+  const { createServer, listen } = await import("../lib/server.mjs")
+  if (process.env.SERVE) {
+    const { createClient } = await import("../lib/client.mjs")
+    const dir = process.env.APPS || path.join(os.tmpdir(), "AIHubMix-preview")
+    fs.rmSync(path.join(dir, "AIHubMix Cloud.app"), { recursive: true, force: true })
+    servicePort = await listen(createServer(createClient({ apps: [dir], reveal: true })), PORT + 1)
+    return console.log(`http://127.0.0.1:${PORT}/?lang=zh&live=1  installs to ${dir}`)
+  }
+  const service = createServer(pretend)
+  const up = await listen(service, 0)
   const pw = require("playwright")
   for (const engine of ["webkit", "chromium"]) {
     const browser = await pw[engine].launch()
@@ -64,77 +89,153 @@ server.listen(PORT, "127.0.0.1", async () => {
       page.on("pageerror", (e) => page.errs.push(String(e)))
       await page.goto(`http://127.0.0.1:${PORT}/?${query}`)
       const f = page.frameLocator("iframe")
-      await f.locator("#main").waitFor()
+      await f.locator("#main").waitFor({ timeout: 15000 })
       page.calls = (m) => page.evaluate((m) => log.filter((x) => x.method === m).map((x) => x.params), m)
       return { page, f, ctx }
     }
+    const shot = async (page, name) => { if (process.env.SHOTS && engine === "webkit") { await page.waitForTimeout(700); await page.screenshot({ path: `${process.env.SHOTS}/${name}.png` }) } }
+    const says = (f, id, re) => f.locator(id).filter({ hasText: re }).waitFor({ timeout: 5000 }).then(() => true, () => false)
+    servicePort = up
     for (const lang of ["zh", "en", "zh-TW", "ja", "de"]) for (const [w, dark] of [[1000, 0], [380, 1]]) {
+      reset()
       const { page, f, ctx } = await open(`lang=${lang}&dark=${dark}`, { viewport: { width: w, height: 860 } })
       const at = `${engine} ${lang} ${w}`
-      const over = await f.locator("html").evaluate((h) => h.scrollWidth - h.clientWidth)
-      ok(over <= 0, `${at}: overflows ${over}px`)
-      const tall = await f.locator("html").evaluate((h) => h.scrollHeight)
-      ok(tall <= 860, `${at}: ${tall}px, more than one screen`)
-      const empty = await f.locator("[data-t], [data-flow]").evaluateAll((es) => es.filter((e) => !e.textContent.trim() || e.textContent === "undefined").length)
+      // each state the page has, none of which may push it wider or taller
+      const states = { idle: {}, half: { job: { phase: "downloading", got: 58e6, total: LATEST.size } }, failed: { job: { phase: "failed", error: "network" } }, done: { installed: { version: "0.1.25" }, job: { phase: "done" } }, win: { platform: "win32" } }
+      for (const [name, x] of Object.entries(states)) {
+        reset(x)
+        await page.waitForTimeout(name === "idle" ? 700 : 3200)
+        const m = await f.locator("html").evaluate((h) => [h.scrollWidth - h.clientWidth, h.scrollHeight])
+        ok(m[0] <= 0, `${at} ${name}: overflows ${m[0]}px`)
+        ok(m[1] >= 2400 && m[1] <= (w === 1000 ? 2800 : 4200), `${at} ${name}: ${m[1]}px tall`)
+        const end = await f.locator("#meta").evaluate((e) => e.getBoundingClientRect().bottom)
+        ok(end <= 560, `${at} ${name}: the button ends at ${end}px, below the first look`)
+        const cut = await f.locator(".primary").evaluateAll((bs) => Math.max(...bs.map((b) => b.scrollWidth - b.clientWidth)))
+        ok(cut <= 0, `${at} ${name}: button text cut`)
+        const same = await f.locator(".acts").evaluateAll((as) => new Set(as.map((a) => a.innerText.trim() + a.querySelector(".primary").className)).size)
+        ok(same === 1, `${at} ${name}: the two buttons differ`)
+        if (w === 1000 || name === "idle") await shot(page, `${lang}-${w}-${name}`)
+      }
+      const empty = await f.locator("[data-t]").evaluateAll((es) => es.filter((e) => !e.textContent.trim() || e.textContent === "undefined").length)
       ok(!empty, `${at}: ${empty} empty texts`)
       ok(!page.errs.length, `${at}: ${page.errs}`)
       ok(!(await page.calls("error")).length, `${at}: page error`)
-      if (process.env.SHOTS && engine === "webkit") { await page.waitForTimeout(600); await page.screenshot({ path: `${process.env.SHOTS}/${lang}-${w}.png` }) }
       await ctx.close()
     }
-    {
+    { // the whole way: install, progress, cancel, again, done, open
+      reset(); calls.length = 0
       const { page, f, ctx } = await open("lang=zh")
-      for (const id of ["download", "web", "plus", "guide"]) await f.locator("#" + id).click()
-      await page.waitForFunction(() => log.filter((x) => x.method === "url.open").length === 4)
-      const urls = (await page.calls("url.open")).map((p) => p.url)
-      ok(urls.length === 4 && urls.every((u) => /^https:\/\/([a-z]+\.)?aihubmix\.com\//.test(u) && u.includes("utm_source=magpie")) && urls[0].includes("lang=zh-CN") && urls[3].includes("/cn/cloud/sessions/manage-sessions"), `${engine}: links ${urls}`)
-      const box = await f.locator("#copyPrompt").boundingBox()
-      await f.locator("#copyPrompt").click()
-      await f.locator("#copyPrompt.done").waitFor()
-      const box2 = await f.locator("#copyPrompt").boundingBox()
-      ok(Math.abs(box.width - box2.width) < 0.5, `${engine}: copy button jumps`)
-      const got = (await page.calls("text.copy"))[0]?.text || ""
-      ok(got.includes("交接") && got.includes(".env"), `${engine}: prompt copied`)
-      ok((await f.locator("#sayText").textContent()).includes("贴进 AIHubMix Cloud"), `${engine}: says what to do next`)
-      if (process.env.SHOTS && engine === "webkit") { await page.waitForTimeout(400); await page.screenshot({ path: `${process.env.SHOTS}/zh-copied.png` }) }
-      await page.waitForTimeout(2100)
-      ok(!(await f.locator("#copyPrompt.done").count()), `${engine}: copied goes back`)
-      ok(!(await f.locator("#prompt").isVisible()), `${engine}: prompt stays out of the way`)
+      ok(await says(f, "#go", "安装客户端"), `${engine}: install`)
+      ok(await says(f, "#metaText", "130 MB"), `${engine}: size`)
+      await f.locator("#go").click()
+      ok(await says(f, "#go", "正在下载 0%"), `${engine}: downloading`)
+      st.job.got = LATEST.size / 2
+      ok(await says(f, "#go", "正在下载 50%"), `${engine}: half`)
+      await f.locator("#go").click({ force: true }) // a press while it works does nothing
+      await f.locator("#more").click()
+      ok(await says(f, "#go", "安装客户端"), `${engine}: cancelled`)
+      ok(calls.join() === "install,cancel", `${engine}: calls ${calls}`)
+      await f.locator("#go").click()
+      await says(f, "#go", "正在下载 0%")
+      st.job = { phase: "verifying" }
+      ok(await says(f, "#go", "正在校验"), `${engine}: verifying`)
+      st.job = { phase: "installing" }
+      ok(await says(f, "#go", "正在安装"), `${engine}: installing`)
+      Object.assign(st, { installed: { version: "0.1.25" }, job: { phase: "done" } })
+      ok(await says(f, "#go", "打开 AIHubMix"), `${engine}: done`)
+      await f.locator("#go").click()
+      await page.waitForTimeout(200)
+      ok(calls.at(-1) === "open", `${engine}: opens`)
+      ok(!(await page.calls("url.open")).length, `${engine}: nothing sent to the browser`)
+      const busy = (await page.calls("busy")).map((p) => p.busy)
+      ok(busy.includes(true) && busy.at(-1) === false, `${engine}: says when it is at work`)
+      ok((await f.locator(".perks > li").count()) === 6, `${engine}: perks`)
+      ok(!/[$€]\s?\d|\d\s?\$/.test(await f.locator("#main").innerText()), `${engine}: no amounts`)
+      await f.locator("#plan").click()
+      await page.waitForFunction(() => log.some((x) => x.method === "url.open"))
+      ok((await page.calls("url.open"))[0].url.startsWith("https://docs.aihubmix.com/cn/cloud/account/plus?utm_source=magpie"), `${engine}: about Plus`)
       await page.evaluate(() => setLang("de"))
-      await f.getByText("Am Rechner starten").waitFor()
+      ok(await says(f, "#go", "AIHubMix Cloud öffnen"), `${engine}: language changes in place`)
       await ctx.close()
     }
-    {
-      const { page, f, ctx } = await open("lang=zh&old=old")
-      ok((await f.locator("#download").textContent()) === "复制下载链接", `${engine} old: label`)
-      ok((await f.locator("#web").textContent()) === "复制网页版链接", `${engine} old: web label`)
-      await f.locator("#download").click()
-      await f.locator("#say.on").waitFor()
-      ok((await page.calls("text.copy"))[0]?.text.includes("aihubmix.com/cloud"), `${engine} old: link copied`)
-      if (process.env.SHOTS && engine === "webkit") { await page.waitForTimeout(400); await page.screenshot({ path: `${process.env.SHOTS}/zh-old.png` }) }
+    { // a failure says why, and gives the browser as the way round
+      reset({ job: { phase: "failed", error: "signature" } })
+      const { page, f, ctx } = await open("lang=zh")
+      ok(await says(f, "#metaText", "签名不对"), `${engine}: failed`)
+      await f.locator("#more").click()
+      await page.waitForFunction(() => log.some((x) => x.method === "url.open"))
+      ok((await page.calls("url.open"))[0].url.includes("#download"), `${engine}: browser download`)
       await ctx.close()
     }
-    for (const q of ["lang=zh&old=older", "lang=zh&refuse=1"]) {
-      const { page, f, ctx } = await open(q)
-      await f.locator("#download").click()
-      await f.locator("#sayValue").waitFor()
-      ok((await f.locator("#sayValue").inputValue()).startsWith("https://aihubmix.com/cloud"), `${engine} ${q}: link shown`)
-      await f.locator("#copyPrompt").click()
-      await f.locator("#prompt").waitFor()
-      const sel = await f.locator("html").evaluate(() => getSelection().toString().length)
-      ok(sel > 200, `${engine} ${q}: prompt selected (${sel})`)
-      ok(!(await page.calls("error")).length, `${engine} ${q}: page error`)
+    { // Linux has no client
+      reset({ platform: "linux", supported: false, latest: null })
+      const { f, ctx } = await open("lang=zh")
+      ok(await says(f, "#go", "打开网页版"), `${engine}: linux`)
       await ctx.close()
     }
-    {
+    { // through magpie web, and with older magpies: the page as it is
+      const { page, f, ctx } = await open("lang=zh&web=1")
+      await f.locator("#go").click()
+      await page.waitForFunction(() => log.some((x) => x.method === "url.open"))
+      ok(!(await page.calls("options.get")).length, `${engine}: stays put in magpie web`)
+      await ctx.close()
+      const old = await open("lang=zh&web=1&old=old")
+      await old.f.locator("#go").click()
+      await old.f.locator("#say.on").waitFor()
+      ok((await old.page.calls("text.copy"))[0]?.text.includes("aihubmix.com/cloud"), `${engine}: link copied`)
+      await old.ctx.close()
+      const older = await open("lang=zh&web=1&old=older")
+      await older.f.locator("#go").click()
+      await older.f.locator("#sayValue").waitFor()
+      ok((await older.f.locator("#sayValue").inputValue()).startsWith("https://aihubmix.com/cloud"), `${engine}: link shown`)
+      await older.ctx.close()
+    }
+    { // a big window has no empty end, and the window plays its task to the finish
+      reset(); calls.length = 0
+      const { page, f, ctx } = await open("lang=zh", { viewport: { width: 2350, height: 1330 } })
+      await f.locator(".perks.seen").waitFor({ timeout: 3000 })
+      await page.waitForTimeout(800) // until they stand still
+      const top = await f.locator(".perks").evaluate((e) => e.getBoundingClientRect().top)
+      ok(top <= 1330 - 80, `${engine}: the cards start at ${top}px, out of a big window's sight`)
+      ok(!(await f.locator("#win.over").count()), `${engine}: the task is under way`)
+      await f.locator("#win.over").waitFor({ timeout: 15000 })
+      ok((await f.locator("#win .n").allInnerTexts()).join() === "4,4", `${engine}: plan done`)
+      const [ww, wh] = await f.locator("#win").evaluate((e) => [e.offsetWidth, e.offsetHeight])
+      ok(Math.abs(ww / wh - 1.5) < 0.01, `${engine}: the window is ${ww} by ${wh}, not 3:2`)
+      await f.locator(".fall").scrollIntoViewIfNeeded()
+      await f.locator(".fall.seen").waitFor({ timeout: 3000 })
+      await f.locator(".last-call .primary").click()
+      ok(await says(f, "#go", "正在下载 0%"), `${engine}: the second button installs too`)
+      await f.locator(".last-call .more").click()
+      ok(await says(f, "#go", "安装客户端") && calls.join() === "install,cancel", `${engine}: and cancels`)
+      ok((await f.locator(".see:not(.seen), .fall:not(.seen)").count()) === 0, `${engine}: every part came in`)
+      await ctx.close()
+    }
+    for (const w of [1220, 960, 800, 700]) { // nothing cut or spilt between the two sizes, nor in a card
+      reset()
+      const { page, f, ctx } = await open("lang=de", { viewport: { width: w, height: 860 } })
+      await page.waitForTimeout(800)
+      const bad = await f.locator("html").evaluate((h) => {
+        const out = h.scrollWidth > h.clientWidth ? ["page"] : []
+        for (const li of document.querySelectorAll(".perks > li")) {
+          const box = li.getBoundingClientRect(), art = li.querySelector(".art"), tx = li.querySelector(".tx").getBoundingClientRect()
+          if (tx.bottom > box.bottom + 1 || tx.top < box.top) out.push(li.className + " words")
+          for (const e of art.querySelectorAll(".host, .menu, .says, .night, .note, .clock")) { const r = e.getBoundingClientRect(); if (r.left < box.left || r.right > box.right || r.top < box.top || r.bottom > box.bottom) out.push(li.className + " " + e.className) }
+        }
+        return out
+      })
+      ok(!bad.length, `${engine} ${w}: spilt ${bad}`)
+      await ctx.close()
+    }
+    { // reduced motion: straight to the result
+      reset()
       const { f, ctx } = await open("lang=zh", { reducedMotion: "reduce" })
-      const moving = await f.locator("html").evaluate(() => document.getAnimations().length)
-      ok(!moving, `${engine}: reduced motion ${moving}`)
+      ok(!(await f.locator("html").evaluate(() => document.getAnimations().length)), `${engine}: reduced motion`)
+      ok(await f.locator("html").evaluate(() => document.querySelector("#win").classList.contains("over") && !document.querySelector(".see:not(.seen), .step:not(.on)")), `${engine}: reduced motion shows it all`)
       await ctx.close()
     }
     await browser.close()
   }
-  console.log(`${n - bad}/${n} passed`)
-  server.close()
+  console.log(`page: ${n - bad}/${n} passed`)
   process.exit(bad ? 1 : 0)
 })
