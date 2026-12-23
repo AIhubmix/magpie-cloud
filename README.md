@@ -48,7 +48,7 @@ macOS 需要 13 或更高版本。Windows 下载完会打开安装程序，按�
 
 ---
 
-# AIHubMix Cloud (English)
+# AIHubMix Cloud
 
 A coding app with a coding plan built in. Use Claude Code and Codex in one place, with Claude and GPT models billed at 90% off, plus a cloud computer of your own.
 
