@@ -157,7 +157,7 @@ server.listen(PORT, "127.0.0.1", async () => {
       await page.waitForFunction(() => log.some((x) => x.method === "url.open"))
       ok((await page.calls("url.open"))[0].url.startsWith("https://docs.aihubmix.com/cn/cloud/account/pricing-and-usage?utm_source=magpie"), `${engine}: pricing`)
       await page.evaluate(() => setLang("de"))
-      ok(await says(f, "#go", "AIHubMix öffnen"), `${engine}: language changes in place`)
+      ok(await says(f, "#go", "AIHubMix Cloud öffnen"), `${engine}: language changes in place`)
       await ctx.close()
     }
     { // a failure says why, and gives the browser as the way round
