@@ -1,171 +1,203 @@
-// The page's words in the languages magpie's window has, and the handoff
-// prompt the reader copies. English stands in for any other language.
-// Written against AIHubMix Cloud 0.1.25 and aihubmix.com/cloud (2026-12-22).
+// The page's words in the languages magpie's window has, and the numbers.
+// English stands in for any other language.
 globalThis.CloudText = (() => {
+  // Top-up packs, in US dollars, from docs.aihubmix.com/en/cloud/account/pricing-and-usage
+  // (2026-12-23): what is paid, and what it covers at the official API prices when
+  // all of it goes to Claude (1.00x) or to GPT in Codex (0.83x). A price change
+  // there is a change here, in README*.md and in package.json.
+  const PACKS = [
+    { pay: 5, claude: 50, codex: 60 },
+    { pay: 20, claude: 200, codex: 240 },
+    { pay: 50, claude: 525, codex: 632 },
+    { pay: 100, claude: 1100, codex: 1325 },
+  ]
+
   const T = {
     en: {
-      tagline: "The cloud coding agent that works on your machine",
-      download: "Download the app",
-      copyLink: "Copy download link",
+      title: "90% off Claude Code and Codex",
+      sub: "$20 buys $200 of Claude at official API prices.",
+      install: "Install the app",
+      open: "Open AIHubMix",
+      checking: "Getting ready…",
+      downloading: "Downloading {p}%",
+      verifying: "Verifying…",
+      installing: "Installing…",
+      retry: "Try again",
+      ready: "{os} · {size} MB · opens when it's done",
+      readyWin: "Windows · {size} MB · setup opens when it's downloaded",
+      got: "{got} of {total} MB",
+      cancel: "Cancel",
+      done: "Installed. Sign in there to start.",
+      handed: "Finish in the setup window.",
+      have: "Installed",
+      browser: "Download in browser",
       web: "Open web version",
-      copyWeb: "Copy web link",
-      flow: ["Start on your computer", "Move to the cloud when you leave", "Check in from your phone"],
-      bring: "Bring your current work along",
-      from: "Claude Code, Codex",
-      guide: "How to import",
-      other: "Other agents",
-      copyPrompt: "Copy handoff prompt",
-      copied: "Copied",
-      next: "Send it to your current agent, then paste its handoff into AIHubMix Cloud.",
-      note: "Free to download. Running tasks needs Plus.",
-      plus: "See Plus",
+      copyLink: "Copy download link",
+      errors: {
+        network: "Download failed. Check your network and try again.",
+        checksum: "The file didn't pass its check and was deleted. Try again.",
+        signature: "The app's signature didn't check out, so it wasn't installed.",
+        space: "Couldn't save the app. Check your free disk space.",
+        permission: "No permission to write to the Applications folder.",
+        system: "The app needs macOS 13 or later.",
+        other: "Couldn't install the app.",
+      },
+      pack: "Top-up pack",
+      pay: "You pay",
+      fine: "Usage at official API prices if all of it goes to one of them.",
+      note: "Packs need a Plus subscription, last 30 days, and are used in the AIHubMix app.",
+      pricing: "Pricing",
       linkCopied: "Link copied. Paste it into your browser.",
-      failed: "Couldn't copy. Select the text below:",
+      failed: "Couldn't copy. Select the link below:",
     },
     zh: {
-      tagline: "云端 Coding Agent，就在你的电脑上",
-      download: "下载客户端",
-      copyLink: "复制下载链接",
+      title: "1 折用 Claude Code 和 Codex",
+      sub: "$20 可用 $200 官方价的 Claude 额度",
+      install: "安装客户端",
+      open: "打开 AIHubMix",
+      checking: "正在准备…",
+      downloading: "正在下载 {p}%",
+      verifying: "正在校验…",
+      installing: "正在安装…",
+      retry: "重试",
+      ready: "{os} · {size} MB · 装好自动打开",
+      readyWin: "Windows · {size} MB · 下载后打开安装程序",
+      got: "{got} / {total} MB",
+      cancel: "取消",
+      done: "已装好，在客户端里登录就能用。",
+      handed: "请在弹出的安装程序里完成安装。",
+      have: "已安装",
+      browser: "用浏览器下载",
       web: "打开网页版",
-      copyWeb: "复制网页版链接",
-      flow: ["在电脑上开工", "离开时转到云主机", "用手机看进度"],
-      bring: "手上的任务也能带过来",
-      from: "Claude Code、Codex",
-      guide: "查看导入方法",
-      other: "其他 Agent",
-      copyPrompt: "复制交接提示词",
-      copied: "已复制",
-      next: "发给你正在用的 Agent，再把它写的交接贴进 AIHubMix Cloud。",
-      note: "免费下载，运行任务需要 Plus。",
-      plus: "了解 Plus",
+      copyLink: "复制下载链接",
+      errors: {
+        network: "下载失败，请检查网络后重试。",
+        checksum: "安装包没通过校验，已删除，请重试。",
+        signature: "安装包签名不对，没有安装。",
+        space: "保存失败，请检查磁盘空间。",
+        permission: "没有权限写入「应用程序」文件夹。",
+        system: "客户端需要 macOS 13 或更高版本。",
+        other: "安装失败。",
+      },
+      pack: "加油包",
+      pay: "你付",
+      fine: "全部用于其中一个时，按官方 API 价格可用的金额。",
+      note: "加油包需先开通 Plus，30 天内有效，在 AIHubMix 客户端里使用。",
+      pricing: "价格说明",
       linkCopied: "链接已复制，粘贴到浏览器打开。",
-      failed: "复制失败，请手动选中下面的内容：",
+      failed: "复制失败，请手动选中下面的链接：",
     },
     "zh-TW": {
-      tagline: "雲端 Coding Agent，就在你的電腦上",
-      download: "下載應用程式",
-      copyLink: "複製下載連結",
+      title: "1 折用 Claude Code 和 Codex",
+      sub: "$20 可用 $200 官方價的 Claude 額度",
+      install: "安裝應用程式",
+      open: "開啟 AIHubMix",
+      checking: "正在準備…",
+      downloading: "正在下載 {p}%",
+      verifying: "正在驗證…",
+      installing: "正在安裝…",
+      retry: "重試",
+      ready: "{os} · {size} MB · 裝好自動開啟",
+      readyWin: "Windows · {size} MB · 下載後開啟安裝程式",
+      got: "{got} / {total} MB",
+      cancel: "取消",
+      done: "已裝好，在應用程式裡登入就能用。",
+      handed: "請在開啟的安裝程式裡完成安裝。",
+      have: "已安裝",
+      browser: "用瀏覽器下載",
       web: "開啟網頁版",
-      copyWeb: "複製網頁版連結",
-      flow: ["在電腦上開工", "離開時轉到雲端主機", "用手機看進度"],
-      bring: "手上的任務也能帶過來",
-      from: "Claude Code、Codex",
-      guide: "查看匯入方法",
-      other: "其他 Agent",
-      copyPrompt: "複製交接提示詞",
-      copied: "已複製",
-      next: "傳給你正在用的 Agent，再把它寫的交接貼進 AIHubMix Cloud。",
-      note: "免費下載，執行任務需要 Plus。",
-      plus: "了解 Plus",
+      copyLink: "複製下載連結",
+      errors: {
+        network: "下載失敗，請檢查網路後重試。",
+        checksum: "安裝檔沒通過驗證，已刪除，請重試。",
+        signature: "安裝檔簽章不符，沒有安裝。",
+        space: "儲存失敗，請檢查磁碟空間。",
+        permission: "沒有權限寫入「應用程式」檔案夾。",
+        system: "應用程式需要 macOS 13 或以上版本。",
+        other: "安裝失敗。",
+      },
+      pack: "加油包",
+      pay: "你付",
+      fine: "全部用於其中一個時，按官方 API 價格可用的金額。",
+      note: "加油包需先開通 Plus，30 天內有效，在 AIHubMix 應用程式裡使用。",
+      pricing: "價格說明",
       linkCopied: "連結已複製，貼到瀏覽器開啟。",
-      failed: "複製失敗，請手動選取下面的內容：",
+      failed: "複製失敗，請手動選取下面的連結：",
     },
     ja: {
-      tagline: "クラウドの Coding Agent を、手元のパソコンで",
-      download: "アプリをダウンロード",
-      copyLink: "ダウンロードリンクをコピー",
+      title: "Claude Code と Codex を公式価格の 1 割で",
+      sub: "$20 で公式 API 価格 $200 分の Claude を使えます",
+      install: "アプリをインストール",
+      open: "AIHubMix を開く",
+      checking: "準備しています…",
+      downloading: "ダウンロード中 {p}%",
+      verifying: "検証しています…",
+      installing: "インストール中…",
+      retry: "再試行",
+      ready: "{os} · {size} MB · 完了後に自動で開きます",
+      readyWin: "Windows · {size} MB · 完了後にセットアップを開きます",
+      got: "{got} / {total} MB",
+      cancel: "キャンセル",
+      done: "インストールしました。アプリでサインインすると使えます。",
+      handed: "開いたセットアップ画面で続けてください。",
+      have: "インストール済み",
+      browser: "ブラウザでダウンロード",
       web: "Web 版を開く",
-      copyWeb: "Web 版リンクをコピー",
-      flow: ["パソコンで始める", "離れるときはクラウドへ", "スマホで進捗を確認"],
-      bring: "今の作業も引き継げます",
-      from: "Claude Code、Codex",
-      guide: "インポート方法を見る",
-      other: "ほかの Agent",
-      copyPrompt: "引き継ぎプロンプトをコピー",
-      copied: "コピーしました",
-      next: "今使っている Agent に送り、返ってきたメモを AIHubMix Cloud に貼り付けてください。",
-      note: "ダウンロードは無料。タスクの実行には Plus が必要です。",
-      plus: "Plus について",
+      copyLink: "ダウンロードリンクをコピー",
+      errors: {
+        network: "ダウンロードできませんでした。ネットワークを確認して再試行してください。",
+        checksum: "ファイルを検証できなかったため削除しました。再試行してください。",
+        signature: "アプリの署名を確認できないため、インストールしませんでした。",
+        space: "保存できませんでした。ディスクの空き容量を確認してください。",
+        permission: "「アプリケーション」フォルダに書き込む権限がありません。",
+        system: "macOS 13 以降が必要です。",
+        other: "インストールできませんでした。",
+      },
+      pack: "追加パック",
+      pay: "お支払い",
+      fine: "全額をどちらか一方に使った場合の、公式 API 価格での利用額です。",
+      note: "追加パックの購入には Plus が必要です。有効期間は 30 日、AIHubMix アプリ内で使えます。",
+      pricing: "料金について",
       linkCopied: "リンクをコピーしました。ブラウザに貼り付けて開いてください。",
-      failed: "コピーできませんでした。下のテキストを選択してください：",
+      failed: "コピーできませんでした。下のリンクを選択してください：",
     },
     de: {
-      tagline: "Der Cloud-Coding-Agent, der auf deinem Rechner arbeitet",
-      download: "App herunterladen",
-      copyLink: "Download-Link kopieren",
+      title: "Claude Code und Codex: 90 % günstiger",
+      sub: "Für 20 $ nutzt du Claude im Wert von 200 $ zum offiziellen API-Preis.",
+      install: "App installieren",
+      open: "AIHubMix öffnen",
+      checking: "Wird vorbereitet…",
+      downloading: "Download {p} %",
+      verifying: "Wird geprüft…",
+      installing: "Wird installiert…",
+      retry: "Erneut versuchen",
+      ready: "{os} · {size} MB · öffnet sich danach von selbst",
+      readyWin: "Windows · {size} MB · danach öffnet sich das Setup",
+      got: "{got} von {total} MB",
+      cancel: "Abbrechen",
+      done: "Installiert. Melde dich in der App an, dann geht es los.",
+      handed: "Schließe die Installation im Setup-Fenster ab.",
+      have: "Installiert",
+      browser: "Im Browser laden",
       web: "Web-Version öffnen",
-      copyWeb: "Web-Link kopieren",
-      flow: ["Am Rechner starten", "Vor dem Gehen in die Cloud", "Am Handy nachsehen"],
-      bring: "Nimm deine laufende Arbeit mit",
-      from: "Claude Code, Codex",
-      guide: "So geht der Import",
-      other: "Andere Agents",
-      copyPrompt: "Übergabe-Prompt kopieren",
-      copied: "Kopiert",
-      next: "Schick ihn an deinen jetzigen Agent und füge dessen Übergabe in AIHubMix Cloud ein.",
-      note: "Kostenloser Download. Zum Ausführen von Aufgaben brauchst du Plus.",
-      plus: "Mehr zu Plus",
+      copyLink: "Download-Link kopieren",
+      errors: {
+        network: "Download fehlgeschlagen. Prüfe dein Netzwerk und versuch es erneut.",
+        checksum: "Die Datei hat die Prüfung nicht bestanden und wurde gelöscht. Versuch es erneut.",
+        signature: "Die Signatur der App stimmt nicht. Sie wurde nicht installiert.",
+        space: "Speichern fehlgeschlagen. Prüfe den freien Speicherplatz.",
+        permission: "Keine Schreibrechte für den Ordner „Programme“.",
+        system: "Die App braucht macOS 13 oder neuer.",
+        other: "Installation fehlgeschlagen.",
+      },
+      pack: "Zusatzpaket",
+      pay: "Du zahlst",
+      fine: "Nutzung zum offiziellen API-Preis, wenn alles in eines der beiden geht.",
+      note: "Zusatzpakete setzen ein Plus-Abo voraus, gelten 30 Tage und werden in der AIHubMix-App genutzt.",
+      pricing: "Preise",
       linkCopied: "Link kopiert. Füge ihn im Browser ein.",
-      failed: "Kopieren fehlgeschlagen. Markiere den Text unten:",
+      failed: "Kopieren fehlgeschlagen. Markiere den Link unten:",
     },
-  }
-
-  const PROMPT = {
-    en: `I'm continuing this task with another agent. Please write a handoff.
-
-1. Check git status first. Don't commit, push or change any files.
-2. Write the handoff as one code block I can copy whole. The next agent sees none of this conversation and must be able to continue from it alone. Include:
-   - The project folder, and with git, the branch and any uncommitted changes
-   - Goal, and what counts as done
-   - What is finished, with the key files
-   - What is left, in order, starting with the next step
-   - Commands to install, run and test
-   - Decisions already made, and approaches that failed
-3. Never include keys, passwords or the contents of .env files. Only name the variables that are needed.
-
-Start the handoff with: "Continue this task. Read the handoff, check it against the current code, then start with the next step."`,
-    zh: `我要换一个 Agent 继续这个任务，请写一份交接。
-
-1. 先查看 git 状态，不要提交、推送或改动任何文件。
-2. 把交接写在一个代码块里，方便我整段复制。下一个 Agent 看不到我们的对话，只凭这份内容就要能接着做。包括：
-   - 项目文件夹的路径；用了 git 的话，写上分支和未提交的改动
-   - 目标，以及做到什么程度算完成
-   - 已完成的部分和关键文件
-   - 剩下的工作，按顺序列出，从下一步开始
-   - 安装、运行和测试的命令
-   - 已经定下的决定，以及试过但行不通的做法
-3. 不要写入密钥、密码或 .env 文件的内容，只列出需要哪些变量名。
-
-交接的第一句写：「继续这个任务。先读完交接，和当前代码核对一遍，再从下一步开始。」`,
-    "zh-TW": `我要換一個 Agent 繼續這個任務，請寫一份交接。
-
-1. 先查看 git 狀態，不要提交、推送或變更任何檔案。
-2. 把交接寫在一個程式碼區塊裡，方便我整段複製。下一個 Agent 看不到我們的對話，只憑這份內容就要能接著做。包括：
-   - 專案資料夾的路徑；用了 git 的話，寫上分支和未提交的變更
-   - 目標，以及做到什麼程度算完成
-   - 已完成的部分和關鍵檔案
-   - 剩下的工作，按順序列出，從下一步開始
-   - 安裝、執行和測試的指令
-   - 已經定下的決定，以及試過但行不通的做法
-3. 不要寫入金鑰、密碼或 .env 檔案的內容，只列出需要哪些變數名稱。
-
-交接的第一句寫：「繼續這個任務。先讀完交接，和目前的程式碼核對一遍，再從下一步開始。」`,
-    ja: `このタスクを別の Agent で続けます。引き継ぎメモを書いてください。
-
-1. まず git の状態を確認してください。コミット、プッシュ、ファイルの変更はしないでください。
-2. まとめてコピーできるよう、メモを 1 つのコードブロックに書いてください。次の Agent はこの会話を見られないので、メモだけで続けられる内容にします。次を含めてください：
-   - プロジェクトフォルダーのパス。git を使っている場合はブランチと未コミットの変更
-   - 目標と完了の条件
-   - 完了した作業と主なファイル
-   - 残りの作業（次の一手から順に）
-   - インストール、実行、テストのコマンド
-   - 決定済みの事項と、試してうまくいかなかった方法
-3. キー、パスワード、.env ファイルの中身は書かず、必要な変数名だけを挙げてください。
-
-メモの最初の一文は「このタスクを続けてください。メモを読み、現在のコードと照らし合わせてから、次の一手に着手してください。」としてください。`,
-    de: `Ich setze diese Aufgabe mit einem anderen Agent fort. Bitte schreib eine Übergabe.
-
-1. Prüfe zuerst den Git-Status. Committe und pushe nichts und ändere keine Dateien.
-2. Schreib die Übergabe in einen einzigen Codeblock, den ich komplett kopieren kann. Der nächste Agent kennt dieses Gespräch nicht und muss allein damit weitermachen können. Dazu gehören:
-   - Der Projektordner, bei Git auch Branch und nicht committete Änderungen
-   - Ziel, und wann die Aufgabe fertig ist
-   - Was erledigt ist, mit den wichtigsten Dateien
-   - Was noch fehlt, der Reihe nach, beginnend mit dem nächsten Schritt
-   - Befehle zum Installieren, Starten und Testen
-   - Getroffene Entscheidungen und Ansätze, die nicht funktioniert haben
-3. Schreib keine Schlüssel, Passwörter oder Inhalte von .env-Dateien hinein. Nenne nur die benötigten Variablen.
-
-Beginne die Übergabe mit: „Setze diese Aufgabe fort. Lies die Übergabe, gleiche sie mit dem aktuellen Code ab und beginne mit dem nächsten Schritt.“`,
   }
 
   const pick = (map, lang) => {
@@ -174,5 +206,5 @@ Beginne die Übergabe mit: „Setze diese Aufgabe fort. Lies die Übergabe, glei
     if (/^zh-(Hant|HK|MO)/i.test(l)) return map["zh-TW"] || map.zh
     return map[l.split("-")[0]] || map.en
   }
-  return { langs: Object.keys(T), text: (lang) => pick(T, lang), prompt: (lang) => pick(PROMPT, lang), pick }
+  return { langs: Object.keys(T), packs: PACKS, text: (lang) => pick(T, lang), pick }
 })()

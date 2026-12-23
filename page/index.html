@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>AIHubMix Cloud</title>
+<title>AIHubMix</title>
 <link rel="stylesheet" href="style.css">
 <script src="_magpie/bridge.js"></script>
 <script src="links.js"></script>
@@ -13,29 +13,30 @@
 <body>
 <main id="main" hidden>
   <header class="hero in">
-    <img src="logo.png" width="64" height="64" alt="">
-    <p class="name">AIHubMix Cloud</p>
-    <h1 data-t="tagline"></h1>
+    <img src="logo.png" width="60" height="60" alt="">
+    <p class="name">AIHubMix Coding Agent Token Plan</p>
+    <h1 data-t="title"></h1>
+    <p class="sub" data-t="sub"></p>
     <div class="acts">
-      <button type="button" class="primary" id="download"></button>
-      <button type="button" class="link" id="web"></button>
+      <button type="button" class="primary" id="go"><span id="goText"></span></button>
+      <p class="meta" id="meta" role="status"><span id="metaText"></span> <button type="button" class="link" id="more" hidden></button></p>
     </div>
   </header>
 
-  <ol class="flow in">
-    <li><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4.5" y="5" width="15" height="10.5" rx="1.8"/><path d="M2.5 19h19"/></svg><span data-flow></span></li>
-    <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7.2 18.5a4.2 4.2 0 0 1-.5-8.4 5.6 5.6 0 0 1 10.8 1.2 3.7 3.7 0 0 1-.4 7.2z"/></svg><span data-flow></span></li>
-    <li><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="3" width="10" height="18" rx="2.4"/><path d="M11 18h2"/></svg><span data-flow></span></li>
-  </ol>
-
-  <section class="bring in">
-    <h2 data-t="bring"></h2>
-    <div class="row"><span data-t="from"></span><button type="button" class="link" id="guide" data-t="guide"></button></div>
-    <div class="row"><span data-t="other"></span><button type="button" class="link copy" id="copyPrompt"><i data-t="copyPrompt"></i><i data-t="copied" aria-hidden="true"></i></button></div>
-    <pre id="prompt" hidden></pre>
+  <section class="plan in">
+    <div class="head">
+      <h2 data-t="pack"></h2>
+      <div class="seg" id="seg" role="radiogroup"><i class="thumb" aria-hidden="true"></i></div>
+    </div>
+    <dl class="bars" id="bars">
+      <div class="bar pay"><dt data-t="pay"></dt><dd><i></i><b></b></dd></div>
+      <div class="bar"><dt>Claude Code</dt><dd><i></i><b></b></dd></div>
+      <div class="bar"><dt>Codex</dt><dd><i></i><b></b></dd></div>
+    </dl>
+    <p class="fine" data-t="fine"></p>
   </section>
 
-  <footer class="in"><span data-t="note"></span> <button type="button" class="link" id="plus" data-t="plus"></button></footer>
+  <footer class="in"><span data-t="note"></span> <button type="button" class="link" id="pricing" data-t="pricing"></button></footer>
 </main>
 <div class="say" id="say" role="status" aria-live="polite"><span id="sayText"></span><input id="sayValue" readonly hidden></div>
 </body>
