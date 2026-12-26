@@ -9,7 +9,7 @@
   const token = document.querySelector('meta[name="service"]')?.content
   const theme = await magpie.ready
   let lang = theme.lang, t = W.text(lang)
-  const links = () => globalThis.CloudLinks(lang)
+  const links = (site) => globalThis.CloudLinks(lang, site)
 
   if (!token && !magpie.service) {
     const o = await magpie.options.get().catch(() => null)
@@ -51,9 +51,9 @@
   const mb = (n) => Math.round(n / 1e6)
 
   function view() {
-    const site = { text: canOpen ? t.browser : t.copyLink, on: () => visit(links().download) }
+    const site = { text: canOpen ? t.browser : t.copyLink, on: () => visit(s?.installer || links().download) }
     if (!s) return { go: canOpen ? t.install : t.copyLink, on: site.on }
-    if (!s.supported) return { go: canOpen ? t.web : t.copyLink, on: () => visit(links().web) }
+    if (!s.supported) return { go: canOpen ? t.web : t.copyLink, on: () => visit(links(s.site).web) }
     const j = s.job, cancel = { text: t.cancel, on: () => call("cancel") }
     switch (j.phase) {
       case "checking": return { go: t.checking, busy: true, at: 0, more: cancel }

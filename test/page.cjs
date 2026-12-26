@@ -55,8 +55,9 @@ const server = http.createServer((req, res) => {
 
 // a client that pretends, moved by the test
 const LATEST = { version: "0.1.25", size: 130293779 }
+const INSTALLER = "https://updates.cloud.inferera.com/desktop/latest/AIHubMix-Cloud-latest-arm64.dmg"
 let st
-const reset = (x = {}) => { st = { platform: "darwin", supported: true, installed: null, latest: LATEST, job: { phase: "idle" }, ...x } }
+const reset = (x = {}) => { st = { platform: "darwin", supported: true, installed: null, latest: LATEST, installer: INSTALLER, job: { phase: "idle" }, ...x } }
 const calls = []
 const pretend = {
   state: async () => st,
@@ -164,13 +165,26 @@ server.listen(PORT, "127.0.0.1", async () => {
       ok(await says(f, "#metaText", "签名不对"), `${engine}: failed`)
       await f.locator("#more").click()
       await page.waitForFunction(() => log.some((x) => x.method === "url.open"))
-      ok((await page.calls("url.open"))[0].url.includes("#download"), `${engine}: browser download`)
+      ok((await page.calls("url.open"))[0].url === INSTALLER, `${engine}: browser download`)
       await ctx.close()
     }
     { // Linux has no client
       reset({ platform: "linux", supported: false, latest: null })
-      const { f, ctx } = await open("lang=zh")
+      const { page, f, ctx } = await open("lang=zh")
       ok(await says(f, "#go", "打开网页版"), `${engine}: linux`)
+      await f.locator("#go").click()
+      await page.waitForFunction(() => log.some((x) => x.method === "url.open"))
+      const opened = async (site) => {
+        st.site = site
+        await page.waitForTimeout(3300) // the page asks every 3 s
+        const n = (await page.calls("url.open")).length
+        await f.locator("#go").click()
+        await page.waitForFunction((n) => log.filter((x) => x.method === "url.open").length > n, n)
+        return (await page.calls("url.open")).at(-1).url
+      }
+      ok((await page.calls("url.open"))[0].url.startsWith("https://inferera.com/cloud?lang=zh-CN&"), `${engine}: web version, not known where`)
+      ok((await opened("aihubmix")).startsWith("https://aihubmix.com/cloud?lang=zh-CN&"), `${engine}: web version`)
+      ok((await opened("inferera")) === "https://cloud.inferera.com/", `${engine}: web version in mainland China`)
       await ctx.close()
     }
     { // through magpie web, and with older magpies: the page as it is
@@ -178,16 +192,17 @@ server.listen(PORT, "127.0.0.1", async () => {
       await f.locator("#go").click()
       await page.waitForFunction(() => log.some((x) => x.method === "url.open"))
       ok(!(await page.calls("options.get")).length, `${engine}: stays put in magpie web`)
+      ok(/^https:\/\/inferera\.com\/cloud\?lang=zh-CN&.*#download$/.test((await page.calls("url.open"))[0].url), `${engine}: the website`)
       await ctx.close()
       const old = await open("lang=zh&web=1&old=old")
       await old.f.locator("#go").click()
       await old.f.locator("#say.on").waitFor()
-      ok((await old.page.calls("text.copy"))[0]?.text.includes("aihubmix.com/cloud"), `${engine}: link copied`)
+      ok((await old.page.calls("text.copy"))[0]?.text.includes("inferera.com/cloud"), `${engine}: link copied`)
       await old.ctx.close()
       const older = await open("lang=zh&web=1&old=older")
       await older.f.locator("#go").click()
       await older.f.locator("#sayValue").waitFor()
-      ok((await older.f.locator("#sayValue").inputValue()).startsWith("https://aihubmix.com/cloud"), `${engine}: link shown`)
+      ok((await older.f.locator("#sayValue").inputValue()).startsWith("https://inferera.com/cloud"), `${engine}: link shown`)
       await older.ctx.close()
     }
     { // a big window has no empty end, and the window plays its task to the finish
