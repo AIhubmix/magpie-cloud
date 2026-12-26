@@ -33,7 +33,7 @@ const web = http.createServer((q, r) => {
 })
 await new Promise((r) => web.listen(0, "127.0.0.1", r))
 const feed = `http://127.0.0.1:${web.address().port}/`
-const make = (n) => { const dir = path.join(box, n); fs.mkdirSync(dir); return { dir, c: createClient({ platform: "darwin", feeds: [feed], apps: [dir], reveal: true, retryMs: 5 }) } }
+const make = (n) => { const dir = path.join(box, n); fs.mkdirSync(dir); return { dir, c: createClient({ platform: "darwin", feeds: [feed], geo: null, apps: [dir], reveal: true, retryMs: 5 }) } }
 const until = async (c, ...phases) => { for (let i = 0; i < 200; i++) { const s = await c.state(); if (phases.includes(s.job.phase)) return s; await new Promise((r) => setTimeout(r, 25)) } throw new Error("never " + phases) }
 const quiet = console.error
 console.error = () => {}
@@ -89,7 +89,7 @@ if (process.platform === "darwin") {
 
 { // a feed that doesn't answer: the state comes without it, one request waits, and what it brings is there later
   let asked = 0, arrive
-  const c = createClient({ platform: "win32", fetchImpl: () => { asked++; return new Promise((r) => { arrive = r }) } })
+  const c = createClient({ platform: "win32", geo: null, fetchImpl: () => { asked++; return new Promise((r) => { arrive = r }) } })
   const from = Date.now()
   assert.equal((await c.state()).latest, null)
   assert.equal((await c.state()).latest, null)
@@ -104,7 +104,7 @@ if (process.platform === "darwin") {
   const yml = "version: 1.2.3\nfiles:\n  - url: App-x64.exe\n    sha512: aa==\n    size: 7\n"
   const said = async (answer) => {
     const asked = []
-    const c = createClient({ platform: "win32", feedMs: 40, fetchImpl: (u, { signal }) => { asked.push(new URL(u).host); return answer(new URL(u).host, signal) } })
+    const c = createClient({ platform: "win32", feedMs: 40, geo: null, fetchImpl: (u, { signal }) => { asked.push(new URL(u).host); return answer(new URL(u).host, signal) } })
     await c.state(); await new Promise((r) => setTimeout(r, 120))
     return { asked, state: await c.state() }
   }
@@ -112,7 +112,6 @@ if (process.platform === "darwin") {
   assert.deepEqual([near, far], ["updates.cloud.inferera.com", "updates.cloud.aihubmix.com"])
   const fine = await said(async () => new Response(yml))
   assert.deepEqual(fine.asked, [near])
-  assert.equal(fine.state.installer, "https://updates.cloud.inferera.com/desktop/latest/AIHubMix-Cloud-latest-x64.exe")
   // refused, an error page, not a feed, and one that never answers
   const hang = (signal) => new Promise((_, no) => signal.addEventListener("abort", () => no(signal.reason)))
   for (const broken of [async () => { throw new Error("reset") }, async () => new Response("", { status: 503 }), async () => new Response("<html>"), (h, signal) => hang(signal)]) {
@@ -122,10 +121,27 @@ if (process.platform === "darwin") {
   }
 }
 
+{ // the links the reader sees: aihubmix.com, but where its page isn't sent on to
+  const moved = () => new Response(null, { status: 302, headers: { location: "https://aihubmix.com/cloud" } })
+  for (const [answer, site] of [[moved, "aihubmix"], [() => new Response("<html>"), "inferera"], [() => { throw new Error("reset") }, "aihubmix"], [() => new Response("", { status: 503 }), "aihubmix"]]) {
+    const asked = []
+    const c = createClient({ platform: "win32", fetchImpl: async (u, o) => {
+      if (u.endsWith(".yml")) return new Response("version: 1.2.3\nfiles:\n  - url: App-x64.exe\n    sha512: aa==\n    size: 7\n")
+      asked.push(u); assert.equal(o.redirect, "manual"); return answer()
+    } })
+    assert.equal((await c.state()).installer, null) // not known yet, and not waited for
+    await new Promise((r) => setTimeout(r, 20))
+    const s = await c.state()
+    assert.equal(s.site, site)
+    assert.equal(s.installer, `https://updates.cloud.${site}.com/desktop/latest/AIHubMix-Cloud-latest-x64.exe`)
+    assert.deepEqual(asked, ["https://inferera.com/cloud"]) // once, and never aihubmix.com
+  }
+}
+
 { // a download the first feed gives out on goes on from the other, where it was
   const body = Buffer.from("0123456789"), asked = []
   const c = createClient({
-    platform: "win32", retryMs: 1,
+    platform: "win32", retryMs: 1, geo: null,
     fetchImpl: async (u, { headers } = {}) => {
       const at = new URL(u)
       if (at.pathname.endsWith(".yml")) return new Response(`version: 1.2.3\nfiles:\n  - url: App-x64.exe\n    sha512: ${sha(Buffer.from("else"))}\n    size: 10\n`)

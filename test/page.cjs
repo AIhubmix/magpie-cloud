@@ -174,7 +174,17 @@ server.listen(PORT, "127.0.0.1", async () => {
       ok(await says(f, "#go", "打开网页版"), `${engine}: linux`)
       await f.locator("#go").click()
       await page.waitForFunction(() => log.some((x) => x.method === "url.open"))
-      ok((await page.calls("url.open"))[0].url === "https://cloud.inferera.com/", `${engine}: web version`)
+      const opened = async (site) => {
+        st.site = site
+        await page.waitForTimeout(3300) // the page asks every 3 s
+        const n = (await page.calls("url.open")).length
+        await f.locator("#go").click()
+        await page.waitForFunction((n) => log.filter((x) => x.method === "url.open").length > n, n)
+        return (await page.calls("url.open")).at(-1).url
+      }
+      ok((await page.calls("url.open"))[0].url.startsWith("https://inferera.com/cloud?lang=zh-CN&"), `${engine}: web version, not known where`)
+      ok((await opened("aihubmix")).startsWith("https://aihubmix.com/cloud?lang=zh-CN&"), `${engine}: web version`)
+      ok((await opened("inferera")) === "https://cloud.inferera.com/", `${engine}: web version in mainland China`)
       await ctx.close()
     }
     { // through magpie web, and with older magpies: the page as it is
