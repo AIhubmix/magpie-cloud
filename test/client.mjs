@@ -7,7 +7,7 @@ import fs from "node:fs"
 import http from "node:http"
 import os from "node:os"
 import path from "node:path"
-import { createClient, parseFeed, pickFile } from "../lib/client.mjs"
+import { createClient, FEEDS, parseFeed, pickFile } from "../lib/client.mjs"
 import { createServer, listen } from "../lib/server.mjs"
 
 const box = fs.mkdtempSync(path.join(os.tmpdir(), "mp-test-"))
@@ -33,7 +33,7 @@ const web = http.createServer((q, r) => {
 })
 await new Promise((r) => web.listen(0, "127.0.0.1", r))
 const feed = `http://127.0.0.1:${web.address().port}/`
-const make = (n) => { const dir = path.join(box, n); fs.mkdirSync(dir); return { dir, c: createClient({ platform: "darwin", feed, apps: [dir], reveal: true, retryMs: 5 }) } }
+const make = (n) => { const dir = path.join(box, n); fs.mkdirSync(dir); return { dir, c: createClient({ platform: "darwin", feeds: [feed], apps: [dir], reveal: true, retryMs: 5 }) } }
 const until = async (c, ...phases) => { for (let i = 0; i < 200; i++) { const s = await c.state(); if (phases.includes(s.job.phase)) return s; await new Promise((r) => setTimeout(r, 25)) } throw new Error("never " + phases) }
 const quiet = console.error
 console.error = () => {}
@@ -98,6 +98,47 @@ if (process.platform === "darwin") {
   arrive(new Response("version: 1.2.3\nfiles:\n  - url: App-x64.exe\n    sha512: aa==\n    size: 7\n"))
   await new Promise((r) => setTimeout(r, 20))
   assert.deepEqual((await c.state()).latest, { version: "1.2.3", size: 7 })
+}
+
+{ // the feeds: the one mainland China reaches is asked first, and the other only when it fails
+  const yml = "version: 1.2.3\nfiles:\n  - url: App-x64.exe\n    sha512: aa==\n    size: 7\n"
+  const said = async (answer) => {
+    const asked = []
+    const c = createClient({ platform: "win32", feedMs: 40, fetchImpl: (u, { signal }) => { asked.push(new URL(u).host); return answer(new URL(u).host, signal) } })
+    await c.state(); await new Promise((r) => setTimeout(r, 120))
+    return { asked, state: await c.state() }
+  }
+  const [near, far] = FEEDS.map((f) => new URL(f).host)
+  assert.deepEqual([near, far], ["updates.cloud.inferera.com", "updates.cloud.aihubmix.com"])
+  const fine = await said(async () => new Response(yml))
+  assert.deepEqual(fine.asked, [near])
+  assert.equal(fine.state.installer, "https://updates.cloud.inferera.com/desktop/latest/AIHubMix-Cloud-latest-x64.exe")
+  // refused, an error page, not a feed, and one that never answers
+  const hang = (signal) => new Promise((_, no) => signal.addEventListener("abort", () => no(signal.reason)))
+  for (const broken of [async () => { throw new Error("reset") }, async () => new Response("", { status: 503 }), async () => new Response("<html>"), (h, signal) => hang(signal)]) {
+    const r = await said((h, signal) => (h === near ? broken(h, signal) : Promise.resolve(new Response(yml))))
+    assert.deepEqual(r.asked, [near, far])
+    assert.equal(r.state.latest.version, "1.2.3")
+  }
+}
+
+{ // a download the first feed gives out on goes on from the other, where it was
+  const body = Buffer.from("0123456789"), asked = []
+  const c = createClient({
+    platform: "win32", retryMs: 1,
+    fetchImpl: async (u, { headers } = {}) => {
+      const at = new URL(u)
+      if (at.pathname.endsWith(".yml")) return new Response(`version: 1.2.3\nfiles:\n  - url: App-x64.exe\n    sha512: ${sha(Buffer.from("else"))}\n    size: 10\n`)
+      const from = Number(/bytes=(\d+)-/.exec(headers?.range || "")?.[1] || 0)
+      asked.push(`${at.host.split(".")[2]} ${from}`)
+      if (at.host.includes("inferera")) { if (from) throw new Error("reset"); return new Response(body.subarray(0, 4)) }
+      return new Response(body.subarray(from), { status: 206 })
+    },
+  })
+  await c.install()
+  // all of it came; the sum, which isn't this file's, keeps the test from running it
+  assert.equal((await until(c, "failed")).job.error, "checksum")
+  assert.deepEqual(asked, ["inferera 0", "inferera 4", "aihubmix 4"])
 }
 
 { // who may call the service

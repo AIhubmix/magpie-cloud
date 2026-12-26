@@ -6,10 +6,14 @@ globalThis.CloudLinks = (lang) => {
   const l = globalThis.CloudText.pick({ en: "en", zh: "zh-CN", "zh-TW": "zh-TW", ja: "ja", de: "de" }, lang)
   const docs = { "zh-CN": "cn", "zh-TW": "zh-Hant", ja: "jp" }[l] || l
   return {
-    // Only where the page can't install by itself: no local service (a browser
-    // through magpie web, an old magpie), a failed install, or Linux.
-    download: `https://aihubmix.com/cloud?lang=${l}&${mark("page_download")}#download`,
-    web: `https://aihubmix.com/cloud?lang=${l}&${mark("page_web")}`,
+    // Mainland China can't reach aihubmix.com. inferera.com opens there, and
+    // sends everyone else on to the same page of aihubmix.com.
+    // Only where the page can't tell which installer: no local service (a
+    // browser through magpie web, an old magpie). With it, a failed install
+    // gives the installer itself (lib/client.mjs).
+    download: `https://inferera.com/cloud?lang=${l}&${mark("page_download")}#download`,
+    // Linux, which has no client
+    web: "https://cloud.inferera.com/",
     plan: `https://docs.aihubmix.com/${docs}/cloud/account/plus?${mark("page_plan")}`,
   }
 }
