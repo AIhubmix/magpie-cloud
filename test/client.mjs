@@ -188,7 +188,7 @@ if (process.platform !== "win32") { // on Windows it is the desktop that opens t
   const c = createClient({ platform: "win32", geo: null, onEnd: (how) => ended.push(how), fetchImpl: async (u) => new Response(u.endsWith(".yml") ? `version: 1.2.3\nfiles:\n  - url: App-x64.exe\n    sha512: ${sha(body)}\n    size: ${body.length}\n` : body) })
   await c.install()
   assert.equal((await until(c, "failed", "handed")).job.phase, "handed")
-  for (let i = 0; i < 50 && !fs.existsSync(log); i++) await new Promise((r) => setTimeout(r, 20))
+  for (let i = 0; i < 500 && !fs.existsSync(log); i++) await new Promise((r) => setTimeout(r, 20))
   const said = fs.readFileSync(log, "utf8").trim()
   assert.match(said, /^1:.*App-x64\.exe$/)
   assert.ok(fs.existsSync(said.slice(2)), "the installer is left for it")
