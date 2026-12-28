@@ -46,7 +46,7 @@ macOS 需要 13 或更高版本。Windows 下载完会打开安装程序，按�
 
 ## 插件会做什么
 
-它在侧栏加一个页面，并在本机（127.0.0.1）运行一个小服务。第一次安装插件时，它会从 AIHubMix 官方地址下载客户端，核对校验值后安装并打开，途中可以取消；电脑上已有客户端就不会重复安装。之后更新插件、重启 magpie，或者你删掉了客户端，它都不会再自动安装，只有你点了安装才会。在 Mac 上还会核对开发者签名和 Apple 公证。它不读取你的 Agent 会话和 magpie 的数据，也不上传任何内容。
+它在侧栏加一个页面，并在本机（127.0.0.1）运行一个小服务。第一次安装插件时，它会从 AIHubMix 官方地址下载客户端，核对校验值后安装并打开，途中可以取消；电脑上已有客户端就不会重复安装。之后更新插件、重启 magpie，或者你删掉了客户端，它都不会再自动安装，只有你点了安装，或者移除插件后重新添加才会。Linux 没有客户端，不会下载任何东西。在 Mac 上还会核对开发者签名和 Apple 公证。它不读取你的 Agent 会话；magpie 的数据里，它只看插件列表中自己的那一条，用来判断是不是刚安装。它不上传任何内容。
 
 ---
 
@@ -64,7 +64,7 @@ A coding app with a coding plan built in. Use Claude Code and Codex in one place
 
 ## Get started
 
-1. Install this plugin. The AIHubMix Cloud app downloads, installs and opens by itself.
+1. Install this plugin. The AIHubMix Cloud app downloads, installs and opens by itself. It needs macOS 13 or later, or Windows, where the installer opens for you to finish.
 2. To see how far it is, or to cancel, open **AIHubMix Cloud** in the sidebar.
 3. Sign in, subscribe to Plus, and start a task with Claude Code or Codex.
 
@@ -72,4 +72,4 @@ Running tasks needs Plus: [about Plus](https://docs.aihubmix.com/en/cloud/accoun
 
 ## What this plugin does
 
-It adds a page to the sidebar and runs a small service on this computer (127.0.0.1). When the plugin is first installed, it downloads the app from AIHubMix's own address, checks its checksum, installs it and opens it; you can cancel on the way, and an app you already have is left alone. After that, updating the plugin, restarting magpie or removing the app never installs it again: only the install button does. On a Mac it also checks the developer signature and Apple's notarization. It reads neither your agents' sessions nor magpie's data, and uploads nothing. It adds no provider: to use AIHubMix's API in magpie, add AiHubMix on the Providers page.
+It adds a page to the sidebar and runs a small service on this computer (127.0.0.1). When the plugin is first installed, it downloads the app from AIHubMix's own address, checks its checksum, installs it and opens it; you can cancel on the way, and an app you already have is left alone. After that, updating the plugin, restarting magpie or removing the app never installs it again: only the install button does, or removing this plugin and adding it anew. There is no app for Linux, so nothing is downloaded there. On a Mac it also checks the developer signature and Apple's notarization. It doesn't read your agents' sessions; of magpie's data it reads only its own entry in the plugin list, to tell whether it was just added. It uploads nothing. It adds no provider: to use AIHubMix's API in magpie, add AiHubMix on the Providers page.

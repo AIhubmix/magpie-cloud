@@ -157,6 +157,27 @@ if (process.platform === "darwin") {
   assert.deepEqual(asked, ["inferera 0", "inferera 4", "aihubmix 4"])
 }
 
+{ // where there is no client (Linux) nothing is fetched or run, whoever asks:
+  // the plugin just added does, without a page to say so
+  const asked = [], ended = []
+  const c = createClient({ platform: "linux", feeds: [feed], geo: null, onEnd: (how) => ended.push(how), fetchImpl: (u) => { asked.push(u); return fetch(u) } })
+  await c.install()
+  await new Promise((r) => setTimeout(r, 200))
+  const s = await c.state()
+  assert.equal(s.supported, false)
+  assert.equal(s.job.phase, "idle")
+  assert.deepEqual([asked, ended], [[], []])
+}
+
+{ // an installer that can't be started is a failure the page shows,
+  // not one taken for handed over
+  const body = Buffer.from("not a program"), ended = []
+  const c = createClient({ platform: "win32", geo: null, onEnd: (how) => ended.push(how), fetchImpl: async (u) => new Response(u.endsWith(".yml") ? `version: 1.2.3\nfiles:\n  - url: App-x64.exe\n    sha512: ${sha(body)}\n    size: ${body.length}\n` : body) })
+  await c.install()
+  assert.equal((await until(c, "failed", "handed")).job.phase, "failed")
+  assert.deepEqual(ended, ["failed"])
+}
+
 { // who may call the service
   let called = 0
   const c = { state: async () => ({ ok: 1 }), install: async () => { called++ }, cancel() {}, open: async () => {} }
