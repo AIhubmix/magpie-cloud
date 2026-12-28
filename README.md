@@ -2,6 +2,8 @@
 
 AIHubMix Cloud 是一个 coding 客户端，内置 Coding Plan：在同一个客户端里用 Claude Code 和 Codex 写代码，Claude 与 GPT 系列模型 1 折计费，还配有一台云电脑。
 
+**安装这个插件，会同时在你的电脑上装好 AIHubMix Cloud 客户端**（约 130 MB），装好后自动打开，登录就能用。
+
 ## 1 折用 Claude 与 GPT
 
 - **1 折计费**：Claude 与 GPT 系列同价，都按官方 API 价格的 1 折算，可以混着用。
@@ -30,8 +32,8 @@ AIHubMix Cloud 是一个 coding 客户端，内置 Coding Plan：在同一个客
 
 ## 开始使用
 
-1. 安装这个插件，在侧栏打开 **AIHubMix Cloud**。
-2. 点 **安装客户端**，下载和安装都在 magpie 里完成，不用去网页。
+1. 安装这个插件，AIHubMix Cloud 客户端会自动下载、安装，装好后自动打开。
+2. 想看进度或取消，在侧栏打开 **AIHubMix Cloud**。
 3. 在客户端里登录并开通 Plus，选 Claude Code 或 Codex 开始写代码。
 
 macOS 需要 13 或更高版本。Windows 下载完会打开安装程序，按提示完成即可。
@@ -44,13 +46,15 @@ macOS 需要 13 或更高版本。Windows 下载完会打开安装程序，按�
 
 ## 插件会做什么
 
-它在侧栏加一个页面，并在本机（127.0.0.1）运行一个小服务。只有你点了安装，它才从 AIHubMix 官方地址下载客户端，核对校验值后安装；在 Mac 上还会核对开发者签名和 Apple 公证。它不读取你的 Agent 会话和 magpie 的数据，也不上传任何内容。
+它在侧栏加一个页面，并在本机（127.0.0.1）运行一个小服务。第一次安装插件时，它会从 AIHubMix 官方地址下载客户端，核对校验值后安装并打开，途中可以取消；电脑上已有客户端就不会重复安装。之后更新插件、重启 magpie，或者你删掉了客户端，它都不会再自动安装，只有你点了安装才会。在 Mac 上还会核对开发者签名和 Apple 公证。它不读取你的 Agent 会话和 magpie 的数据，也不上传任何内容。
 
 ---
 
 # AIHubMix Cloud
 
 A coding app with a coding plan built in. Use Claude Code and Codex in one place, with Claude and GPT models billed at 90% off, plus a cloud computer of your own.
+
+**Installing this plugin also installs the AIHubMix Cloud app on your computer** (about 130 MB) and opens it, ready for you to sign in.
 
 - **90% off**: Claude and GPT cost the same, a tenth of official API prices.
 - **Monthly usage**: Plus includes Claude, GPT, DeepSeek and other models, and usage resets on its own.
@@ -60,12 +64,12 @@ A coding app with a coding plan built in. Use Claude Code and Codex in one place
 
 ## Get started
 
-1. Install this plugin and open **AIHubMix Cloud** in the sidebar.
-2. Press **Install the app**. It downloads and installs from inside magpie.
+1. Install this plugin. The AIHubMix Cloud app downloads, installs and opens by itself.
+2. To see how far it is, or to cancel, open **AIHubMix Cloud** in the sidebar.
 3. Sign in, subscribe to Plus, and start a task with Claude Code or Codex.
 
 Running tasks needs Plus: [about Plus](https://docs.aihubmix.com/en/cloud/account/plus?utm_source=magpie&utm_medium=plugin&utm_content=readme_plan). The 90% off is for use in AIHubMix Cloud.
 
 ## What this plugin does
 
-It adds a page to the sidebar and runs a small service on this computer (127.0.0.1). Only when you press install does it download the app from AIHubMix's own address, check its checksum and install it; on a Mac it also checks the developer signature and Apple's notarization. It reads neither your agents' sessions nor magpie's data, and uploads nothing. It adds no provider: to use AIHubMix's API in magpie, add AiHubMix on the Providers page.
+It adds a page to the sidebar and runs a small service on this computer (127.0.0.1). When the plugin is first installed, it downloads the app from AIHubMix's own address, checks its checksum, installs it and opens it; you can cancel on the way, and an app you already have is left alone. After that, updating the plugin, restarting magpie or removing the app never installs it again: only the install button does. On a Mac it also checks the developer signature and Apple's notarization. It reads neither your agents' sessions nor magpie's data, and uploads nothing. It adds no provider: to use AIHubMix's API in magpie, add AiHubMix on the Providers page.
