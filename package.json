@@ -1,6 +1,6 @@
 {
   "name": "@aihubmix/magpie-cloud",
-  "version": "0.2.1",
+  "version": "0.2.2",
   "description": "使用 AIHubMix Cloud 客户端内置 Coding Plan，1 折使用 Claude 与 GPT 系列模型。",
   "homepage": "https://aihubmix.com/cloud?utm_source=magpie&utm_medium=plugin&utm_content=sheet_homepage",
   "files": [
@@ -30,7 +30,7 @@
     "access": "public"
   },
   "scripts": {
-    "test": "node test/client.mjs && node test/page.cjs",
+    "test": "node test/client.mjs && node test/first.mjs && node test/page.cjs",
     "preview": "SERVE=1 node test/page.cjs"
   },
   "magpie": {
